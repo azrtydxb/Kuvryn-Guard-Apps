@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../
 import catalog
 
 SSH, WEB = 2222, 8443
-MINUTES = {"start": 8, "web": 5}
+MINUTES = {"start": 8, "web": 4}
 
 
 def run(*cmd, **more):
@@ -90,9 +90,14 @@ def ask(work):
     """Has Home Assistant OS say on its console what is wrong. It lets root in there without a password."""
     with socket.socket(socket.AF_UNIX) as s:
         s.connect(work + "/keyboard")
-        for line in ["root", "systemctl --failed --no-pager; systemctl list-jobs --no-pager; ip -br address; docker ps -a", "docker logs --tail 25 hassio_supervisor; curl -sSI http://127.0.0.1:8123 | head -5"]:
+        s.settimeout(8)
+        for line in ["root", "stty cols 200; systemctl --failed --plain --no-pager; systemctl list-jobs --plain --no-pager; ip -br address; docker ps -a", "docker logs --tail 25 hassio_supervisor; curl -sSI http://127.0.0.1:8123 | head -5"]:
             s.sendall(line.encode() + b"\n")
-            time.sleep(8)
+            try:
+                while s.recv(4096):  # It waits until somebody reads. QEMU writes it down too.
+                    pass
+            except TimeoutError:
+                pass
 
 
 def one(app, version):
