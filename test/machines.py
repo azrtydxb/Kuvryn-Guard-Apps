@@ -8,7 +8,7 @@ Without a version it takes the newest. Needs KVM, qemu-system-x86, qemu-utils, o
 xz-utils and python3-yaml. Uses the image for amd64. Of the one for arm64, tools/update.py and
 tools/catalog.py links only know that it is there.
 """
-import hashlib, json, os, shutil, ssl, subprocess, sys, tempfile, time, urllib.request
+import hashlib, json, os, shutil, socket, ssl, subprocess, sys, tempfile, time, urllib.request
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../tools"))
 import catalog
@@ -64,8 +64,9 @@ def start(app, version, work):
     if web:
         port = web.rpartition(":")[2] if web.rpartition(":")[2].isdigit() else {"http": "80", "https": "443"}[web.split(":")[0]]
         forward.append(f"hostfwd=tcp:127.0.0.1:{WEB}-:{port}")
-    cmd = ["qemu-system-x86_64", "-machine", "q35,accel=kvm", "-cpu", "host", "-smp", str(m["cpus"]), "-m", str(m["memoryMb"]), "-display", "none", "-serial", f"file:{work}/console",
-           "-drive", f"file={disk},format={kind},if=virtio,cache=unsafe", "-nic", "user,model=virtio-net-pci," + ",".join(forward)]
+    # QEMU offers IPv6 even where the host has none, as at GitHub. Downloads then wait for nothing.
+    cmd = ["qemu-system-x86_64", "-machine", "q35,accel=kvm", "-cpu", "host", "-smp", str(m["cpus"]), "-m", str(m["memoryMb"]), "-display", "none", "-chardev", f"socket,id=console,path={work}/keyboard,server=on,wait=off,logfile={work}/console", "-serial", "chardev:console",
+           "-drive", f"file={disk},format={kind},if=virtio,cache=unsafe", "-nic", "user,ipv6=off,model=virtio-net-pci," + ",".join(forward)]
     if m.get("firmware") == "uefi":
         shutil.copy("/usr/share/OVMF/OVMF_VARS_4M.fd", work + "/vars")
         cmd += ["-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd", "-drive", f"if=pflash,format=raw,file={work}/vars"]
@@ -83,6 +84,15 @@ def start(app, version, work):
         run("xorriso", "-as", "genisoimage", "-quiet", "-V", "cidata", "-J", "-r", "-o", work + "/seed.iso", work + "/seed")
         cmd += ["-drive", f"file={work}/seed.iso,format=raw,if=virtio,readonly=on"]
     return subprocess.Popen(cmd), web and f"{web.split(':')[0]}://127.0.0.1:{WEB}"
+
+
+def ask(work):
+    """Has Home Assistant OS say on its console what is wrong. It lets root in there without a password."""
+    with socket.socket(socket.AF_UNIX) as s:
+        s.connect(work + "/keyboard")
+        for line in ["root", "login", "docker ps -a; docker logs --tail 25 hassio_supervisor; ip -br address"]:
+            s.sendall(line.encode() + b"\n")
+            time.sleep(8)
 
 
 def one(app, version):
@@ -103,9 +113,11 @@ def one(app, version):
                 said.append(f"its web page opens {until('opening ' + web, MINUTES['web'], lambda: opens(web), machine):.0f} s later")
             return ", ".join(said)
         except RuntimeError as e:
+            if app["machine"]["login"] == "none" and machine.poll() is None:
+                ask(work)
             with open(work + "/console", errors="replace") as f:
                 more = inside("sudo journalctl -n 60 --no-pager -u install-unifi-os").stdout if "setup" in app["machine"] else ""
-                raise RuntimeError(f"{e}\n{more}\nThe end of its console:\n{f.read()[-3000:]}") from None
+                raise RuntimeError(f"{e}\n{more}\nThe end of its console:\n{f.read()[-6000:]}") from None
         finally:
             machine.terminate()
             machine.wait()
