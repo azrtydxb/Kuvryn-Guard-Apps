@@ -24,6 +24,8 @@ jobs:
           echo '{"apps": []}' >"$RUNNER_TEMP/before.json"
           git worktree add -q "$RUNNER_TEMP/before" "$BEFORE"
           [ ! -f "$RUNNER_TEMP/before/tools/catalog.py" ] || python3 "$RUNNER_TEMP/before/tools/catalog.py" build "$RUNNER_TEMP/before.json"
+          # Another way of testing has to work for all of them.
+          git diff --quiet "$BEFORE" -- test/containers.py test/machines.py .github/workflows/start.yml || echo '{"apps": []}' >"$RUNNER_TEMP/before.json"
           python3 tools/catalog.py changed "$RUNNER_TEMP/before.json" | tee -a "$GITHUB_OUTPUT"
       - name: Web addresses that are gone
         run: python3 tools/catalog.py links

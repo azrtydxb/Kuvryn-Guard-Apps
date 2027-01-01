@@ -15,7 +15,8 @@ after: >-
 machine:
   follow: home-assistant-os
   web: http://{address}:8123
-  ports: [tcp/8123]
+  # The page on 8123 sends people to 80 once it has started.
+  ports: [tcp/8123, tcp/80]
   cpus: 2
   memoryMb: 4096
   diskGb: 32

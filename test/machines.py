@@ -8,13 +8,13 @@ Without a version it takes the newest. Needs KVM, qemu-system-x86, qemu-utils, o
 xz-utils and python3-yaml. Uses the image for amd64. Of the one for arm64, tools/update.py and
 tools/catalog.py links only know that it is there.
 """
-import hashlib, json, os, shutil, ssl, subprocess, sys, tempfile, time, urllib.request
+import hashlib, json, os, shutil, socket, ssl, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../tools"))
 import catalog
 
-SSH, WEB = 2222, 8443
-MINUTES = {"start": 8, "web": 20}
+SSH, SHIFT = 2222, 20000  # Port 443 of the machine is 20443 here.
+MINUTES = {"start": 8, "web": 12}
 
 
 def run(*cmd, **more):
@@ -32,12 +32,30 @@ def until(what, minutes, yes, machine):
     return time.time() - start
 
 
-def opens(url):
-    try:
-        with urllib.request.urlopen(url, timeout=10, context=ssl._create_unverified_context()) as r:
-            return r.status == 200 and len(r.read()) > 100
-    except OSError:
-        return False
+class Stay(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *_):
+        return None
+
+
+def opens(url, ports):
+    """Opens a page of the machine, where it sends people to as well. Only ports of the catalogue are open."""
+    ask = urllib.request.build_opener(Stay, urllib.request.HTTPSHandler(context=ssl._create_unverified_context()))
+    for _ in range(5):
+        u = urllib.parse.urlsplit(url)
+        port = u.port or {"http": 80, "https": 443}[u.scheme]
+        if port not in ports:
+            raise RuntimeError(f"its page sends people to port {port}, which app.yaml does not open")
+        try:
+            with ask.open(f"{u.scheme}://127.0.0.1:{SHIFT + port}{u.path or '/'}{'?' + u.query if u.query else ''}", timeout=10) as r:
+                return len(r.read()) > 100
+        except urllib.error.HTTPError as e:
+            if e.code not in (301, 302, 303, 307, 308):
+                return False
+            # The machine sees the port of this side and may repeat it.
+            url = urllib.parse.urljoin(url, e.headers["Location"]).replace(f":{SHIFT + port}", f":{port}")
+        except OSError:
+            return False
+    return False
 
 
 def download(disk, to):
@@ -59,13 +77,11 @@ def start(app, version, work):
     kind = [l.split(": ")[1] for l in run("qemu-img", "info", "-U", disk).splitlines() if l.startswith("file format")][0]
     run("qemu-img", "resize", "-f", kind, disk, f"{m['diskGb']}G")
     run("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key)
-    web = app["machine"].get("web", "").replace("{address}", "")
-    forward = [f"hostfwd=tcp:127.0.0.1:{SSH}-:22"]
-    if web:
-        port = web.rpartition(":")[2] if web.rpartition(":")[2].isdigit() else {"http": "80", "https": "443"}[web.split(":")[0]]
-        forward.append(f"hostfwd=tcp:127.0.0.1:{WEB}-:{port}")
-    cmd = ["qemu-system-x86_64", "-machine", "q35,accel=kvm", "-cpu", "host", "-smp", str(m["cpus"]), "-m", str(m["memoryMb"]), "-display", "none", "-serial", f"file:{work}/console",
-           "-drive", f"file={disk},format={kind},if=virtio,cache=unsafe", "-nic", "user,model=virtio-net-pci," + ",".join(forward)]
+    ports = [int(p[4:]) for p in m["ports"] if p.startswith("tcp/") and "-" not in p]
+    forward = [f"hostfwd=tcp:127.0.0.1:{SSH}-:22"] + [f"hostfwd=tcp:127.0.0.1:{SHIFT + p}-:{p}" for p in ports]
+    # QEMU offers IPv6 even where the host has none, as at GitHub. Downloads then wait for nothing.
+    cmd = ["qemu-system-x86_64", "-machine", "q35,accel=kvm", "-cpu", "host", "-smp", str(m["cpus"]), "-m", str(m["memoryMb"]), "-display", "none", "-chardev", f"socket,id=console,path={work}/keyboard,server=on,wait=off,logfile={work}/console", "-serial", "chardev:console",
+           "-drive", f"file={disk},format={kind},if=virtio,cache=unsafe", "-nic", "user,ipv6=off,model=virtio-net-pci," + ",".join(forward)]
     if m.get("firmware") == "uefi":
         shutil.copy("/usr/share/OVMF/OVMF_VARS_4M.fd", work + "/vars")
         cmd += ["-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd", "-drive", f"if=pflash,format=raw,file={work}/vars"]
@@ -82,12 +98,26 @@ def start(app, version, work):
             f.write(json.dumps({"instance-id": "test", "local-hostname": app["name"]}))
         run("xorriso", "-as", "genisoimage", "-quiet", "-V", "cidata", "-J", "-r", "-o", work + "/seed.iso", work + "/seed")
         cmd += ["-drive", f"file={work}/seed.iso,format=raw,if=virtio,readonly=on"]
-    return subprocess.Popen(cmd), web and f"{web.split(':')[0]}://127.0.0.1:{WEB}"
+    return subprocess.Popen(cmd), m.get("web", "").replace("{address}", "127.0.0.1"), ports
+
+
+def ask(work):
+    """Has Home Assistant OS say on its console what is wrong. It lets root in there without a password."""
+    with socket.socket(socket.AF_UNIX) as s:
+        s.connect(work + "/keyboard")
+        s.settimeout(8)
+        for line in ["root", "stty cols 200; systemctl --failed --plain --no-pager; systemctl list-jobs --plain --no-pager; ip -br address; docker ps -a", "docker logs --tail 25 hassio_supervisor; curl -sSI http://127.0.0.1:8123 | head -5"]:
+            s.sendall(line.encode() + b"\n")
+            try:
+                while s.recv(4096):  # It waits until somebody reads. QEMU writes it down too.
+                    pass
+            except TimeoutError:
+                pass
 
 
 def one(app, version):
     with tempfile.TemporaryDirectory(dir=os.environ.get("WORK")) as work:
-        machine, web = start(app, version, work)
+        machine, web, ports = start(app, version, work)
         inside = lambda command: subprocess.run(["ssh", "-i", work + "/key", "-p", str(SSH), "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-o", "StrictHostKeyChecking=no",
                                                  "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR", "me@127.0.0.1", command], capture_output=True, text=True)
         said = []
@@ -100,12 +130,14 @@ def one(app, version):
                     raise RuntimeError("the first start went wrong: " + inside("sudo cloud-init status --long; sudo tail -30 /var/log/cloud-init-output.log").stdout)
                 said.append(f"{system} lets its user in after {took:.0f} s")
             if web:
-                said.append(f"its web page opens {until('opening ' + web, MINUTES['web'], lambda: opens(web), machine):.0f} s later")
+                said.append(f"its web page opens {until('opening ' + web, MINUTES['web'], lambda: opens(web, ports), machine):.0f} s later")
             return ", ".join(said)
         except RuntimeError as e:
+            if app["machine"]["login"] == "none" and machine.poll() is None:
+                ask(work)
             with open(work + "/console", errors="replace") as f:
                 more = inside("sudo journalctl -n 60 --no-pager -u install-unifi-os").stdout if "setup" in app["machine"] else ""
-                raise RuntimeError(f"{e}\n{more}\nThe end of its console:\n{f.read()[-3000:]}") from None
+                raise RuntimeError(f"{e}\n{more}\nThe end of its console:\n{f.read()[-6000:]}") from None
         finally:
             machine.terminate()
             machine.wait()

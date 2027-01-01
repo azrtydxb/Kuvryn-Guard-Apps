@@ -35,7 +35,7 @@ jobs:
       - name: Publish it
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          version=$(date -u +%Y.%m.%d)-${{ github.run_number }}${{ github.run_attempt }}
+          version=$(date -u +%Y.%m.%d-%H%M%S)
           gh release create "$version" catalogue.json --target "$(git rev-parse HEAD)" --latest --title "Catalogue of $(date -u '+%-d %B %Y')" \
             --notes "Kuvryn Guard fetches this by itself. What changed: ${{ github.server_url }}/${{ github.repository }}/commits/main"
           gh release list --limit 200 --json tagName --jq '.[40:][].tagName' | while read -r old; do gh release delete "$old" --yes --cleanup-tag; done
