@@ -1,0 +1,109 @@
+title: Kuvryn Hello
+category: Telephony
+about: Telephone system for SIP phones, with trunks, voicemail, menus, queues, conferences and recording.
+
+website: https://github.com/azrtydxb/hello
+docs: https://github.com/azrtydxb/hello/blob/main/docs/phones.md
+code: https://github.com/azrtydxb/hello
+notes: https://github.com/azrtydxb/hello/releases/tag/v{version}
+license: Apache-2.0
+origin: Published by the makers of Kuvryn Guard. PostgreSQL, Valkey and SeaweedFS come from their official images.
+logo: { file: logo.png, from: 'https://github.com/azrtydxb/hello/blob/main/web/src/design/azrty/assets/kh-emblem-dark.webp', license: Apache-2.0 }
+after: >-
+  Sign in as admin with the password you chose. Then add an extension and a device for each phone. In the phone,
+  enter the address of this app as server and as domain, port 5060 and UDP. Let only the zones with your phones
+  open the app, not the internet. Calls to your telephone company go out through a trunk and need no open port. The app
+  keeps the address it was installed with, so do not change that later. Phones with TLS and calls in the
+  browser do not work in this small setup.
+
+container:
+  web: http://{address}:8080
+  ports: [tcp/8080, udp/5060, udp/20000-20499]
+  settings:
+    - { name: PASSWORD, title: Password for admin, secret: true, required: true }
+    - { name: TIMEZONE, title: Time zone, required: true, placeholder: Europe/Brussels, help: Voicemail says the time of a message in it }
+  parts:
+    - image: ghcr.io/azrtydxb/hello-control
+      tags: '\d+\.\d+\.\d+'
+      memoryMb: 512
+      waitFor: 127.0.0.1:5432
+      environment:
+        HELLO_NODE_ID: hello
+        HELLO_HTTP_ADDR: 127.0.0.1:8081
+        HELLO_MIGRATE_ON_START: 'true'
+        HELLO_BOOTSTRAP_ADMIN_PASSWORD: '{PASSWORD}'
+        HELLO_DATABASE_URL: postgres://hello:{secret}@127.0.0.1:5432/hello?sslmode=disable
+        HELLO_VALKEY_ADDR: 127.0.0.1:6379
+        # Phones sign in for this name. So they need only one address.
+        HELLO_SIP_DOMAIN: '{address}'
+        # 32 bytes in base64, of which the secret is the first 24.
+        HELLO_SECRET_KEY: '{secret}AAAAAAAAAAA='
+        HELLO_PROV_TIMEZONE: '{TIMEZONE}'
+        MINIO_ENDPOINT: 127.0.0.1:8333
+        MINIO_ACCESS_KEY: hello
+        MINIO_SECRET_KEY: '{secret}'
+        MINIO_SECURE: 'false'
+    - name: sip
+      companion: true
+      image: ghcr.io/azrtydxb/hello-sip
+      tags: '\d+\.\d+\.\d+'
+      memoryMb: 384
+      environment:
+        HELLO_NODE_ID: hello-sip
+        HELLO_HTTP_ADDR: 127.0.0.1:8082
+        HELLO_SIP_NONCE_SECRET: '{secret}'
+        # Where phones find it, also when the firewall forwards the ports.
+        HELLO_SIP_ADVERTISED_ADDR: '{address}:5060'
+        HELLO_MEDIA_ANCHOR_HOST: '{address}'
+        HELLO_RTP_PORT_MIN: '20000'
+        HELLO_RTP_PORT_MAX: '20499'
+        # Phones sign in again before the firewall forgets their connection, because the
+        # app may not open one to them.
+        HELLO_SIP_REGISTER_MAX_EXPIRES: 90s
+        HELLO_DATABASE_URL: postgres://hello:{secret}@127.0.0.1:5432/hello?sslmode=disable
+        HELLO_VALKEY_ADDR: 127.0.0.1:6379
+        HELLO_SIP_DOMAIN: '{address}'
+        HELLO_SECRET_KEY: '{secret}AAAAAAAAAAA='
+        HELLO_TIMEZONE: '{TIMEZONE}'
+        MINIO_ENDPOINT: 127.0.0.1:8333
+        MINIO_ACCESS_KEY: hello
+        MINIO_SECRET_KEY: '{secret}'
+        MINIO_SECURE: 'false'
+    - name: ui
+      companion: true
+      image: ghcr.io/azrtydxb/hello-ui
+      tags: '\d+\.\d+\.\d+'
+      memoryMb: 128
+      environment:
+        HELLO_CONTROL_UPSTREAM: http://127.0.0.1:8081
+        HELLO_CHAT_UPSTREAM: http://127.0.0.1:8087
+    - name: db
+      companion: true
+      image: docker.io/library/postgres
+      # Its backups need a pg_dump of the same main version, which is in hello-control.
+      tags: '18\.\d+-alpine'
+      volumes: [/var/lib/postgresql]
+      # These three are only for the others in the same pod.
+      arguments: [-c, listen_addresses=127.0.0.1]
+      memoryMb: 512
+      environment:
+        POSTGRES_USER: hello
+        POSTGRES_PASSWORD: '{secret}'
+        POSTGRES_DB: hello
+    - name: valkey
+      companion: true
+      image: docker.io/valkey/valkey
+      tags: '9\.\d+\.\d+-alpine'
+      volumes: [/data]
+      arguments: [--bind, 127.0.0.1]
+      memoryMb: 128
+    - name: files
+      companion: true
+      image: docker.io/chrislusf/seaweedfs
+      tags: '4\.\d+'
+      volumes: [/data]
+      arguments: [server, -dir=/data, -ip=127.0.0.1, -ip.bind=127.0.0.1, -volume.port=8334, -volume.max=0, -master.volumeSizeLimitMB=1024, -s3]
+      memoryMb: 512
+      environment:
+        AWS_ACCESS_KEY_ID: hello
+        AWS_SECRET_ACCESS_KEY: '{secret}'
