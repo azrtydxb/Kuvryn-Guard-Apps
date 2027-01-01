@@ -1,0 +1,23 @@
+title: Home Assistant OS
+category: Home
+about: Home Assistant as a whole system in a virtual machine, with its add-ons, backups and updates. The app Home Assistant is smaller, but has no add-ons.
+
+website: https://www.home-assistant.io/
+docs: https://www.home-assistant.io/docs/
+code: https://github.com/home-assistant/operating-system
+notes: https://github.com/home-assistant/operating-system/releases/tag/{version}
+license: Apache-2.0
+origin: Disk image of the makers.
+after: >-
+  The first start takes some minutes. It finds most devices only in its own network. Use
+  a bridge of the network of your smart devices for that. USB and Bluetooth of the firewall do not reach it.
+
+machine:
+  follow: home-assistant-os
+  web: http://{address}:8123
+  ports: [tcp/8123]
+  cpus: 2
+  memoryMb: 4096
+  diskGb: 32
+  firmware: uefi
+  login: none

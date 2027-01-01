@@ -1,0 +1,4 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '6.4.0.57'
+  images:
+    main: docker.io/mbentley/omada-controller:6.4.0.57@sha256:2d3a676d1d8924214aa397b6362df48908ee507d26b39558c12295e6ecdb8bf0

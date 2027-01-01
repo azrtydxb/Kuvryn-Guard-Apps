@@ -1,0 +1,29 @@
+title: Vaultwarden
+category: Home
+about: Password manager that works with the Bitwarden apps.
+
+website: https://github.com/dani-garcia/vaultwarden
+docs: https://github.com/dani-garcia/vaultwarden/wiki
+code: https://github.com/dani-garcia/vaultwarden
+notes: https://github.com/dani-garcia/vaultwarden/releases/tag/{version}
+license: AGPL-3.0-only
+origin: Published by the makers, who are not connected to Bitwarden.
+logo: { file: logo.svg, from: 'https://github.com/dani-garcia/vaultwarden/blob/main/resources/vaultwarden-icon.svg', license: AGPL-3.0-only }
+after: >-
+  Browsers only open it with https. Publish it under Published services with the web address
+  you entered. Once you have an account, set SIGNUPS_ALLOWED to false in the settings
+  of the container, so nobody else can make one.
+
+container:
+  web: '{DOMAIN}'
+  ports: [tcp/80]
+  settings:
+    - { name: DOMAIN, title: Web address, required: true, placeholder: 'https://vault.example.com', help: The address you will publish it under }
+  parts:
+    - image: docker.io/vaultwarden/server
+      tags: '1\.\d+\.\d+'
+      volumes: [/data]
+      memoryMb: 256
+      environment:
+        DOMAIN: '{DOMAIN}'
+        SIGNUPS_ALLOWED: 'true'

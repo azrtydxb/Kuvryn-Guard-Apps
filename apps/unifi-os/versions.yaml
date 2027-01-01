@@ -1,0 +1,5 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: 'newest'
+  disks:
+    amd64: { url: 'https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img' }
+    arm64: { url: 'https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-arm64.img' }

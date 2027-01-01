@@ -1,0 +1,22 @@
+title: Home Assistant
+category: Home
+about: Controls lights, heating and other devices at home.
+
+website: https://www.home-assistant.io/
+docs: https://www.home-assistant.io/docs/
+code: https://github.com/home-assistant/core
+notes: https://github.com/home-assistant/core/releases/tag/{version}
+license: Apache-2.0
+origin: Published by the makers.
+after: >-
+  It finds most devices only in its own network. Use a bridge of the network of
+  your smart devices for that. USB and Bluetooth of the firewall do not reach it.
+
+container:
+  web: http://{address}:8123
+  ports: [tcp/8123]
+  parts:
+    - image: docker.io/homeassistant/home-assistant
+      tags: '20\d\d\.\d+\.\d+'
+      volumes: [/config]
+      memoryMb: 1536

@@ -1,0 +1,5 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '2.41.0'
+  notes: 'https://github.com/binwiederhier/ntfy/releases/tag/v2.41.0'
+  images:
+    main: docker.io/binwiederhier/ntfy:v2.41.0@sha256:08ef0c00ff7d0d6b2bbd706944fdd3e0da30f317905426ffbc76c3d73d33cb90

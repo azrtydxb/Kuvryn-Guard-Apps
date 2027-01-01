@@ -1,0 +1,21 @@
+title: Rocky Linux
+category: Systems
+about: A virtual machine with Rocky Linux, which works like Red Hat Enterprise Linux.
+
+website: https://rockylinux.org/
+docs: https://docs.rockylinux.org/
+code: https://git.rockylinux.org/
+license: Free software
+origin: Cloud image of the Rocky Linux project.
+after: >-
+  Sign in with SSH at its address, or on its screen at Virtual machines. Install updates in it as
+  on any other computer.
+
+machine:
+  follow: rocky
+  processor: x86-64-v3
+  ports: [tcp/22]
+  cpus: 2
+  memoryMb: 2048
+  diskGb: 20
+  login: needed

@@ -1,0 +1,21 @@
+title: LibreSpeed
+category: Network
+about: Speed test between your devices and this firewall, in the browser.
+
+website: https://librespeed.org/
+docs: https://docs.linuxserver.io/images/docker-librespeed/
+code: https://github.com/librespeed/speedtest
+notes: https://github.com/linuxserver/docker-librespeed/releases/tag/{tag}
+license: LGPL-3.0
+origin: Packaged by LinuxServer.io.
+logo: { file: logo.png, from: 'https://github.com/librespeed/speedtest/blob/master/images/icon-192.png', license: LGPL-3.0 }
+after: It measures the way to the firewall, such as your Wi-Fi, and not your internet connection.
+
+container:
+  web: http://{address}
+  ports: [tcp/80]
+  parts:
+    - image: docker.io/linuxserver/librespeed
+      tags: 'v\d+\.\d+\.\d+-ls\d+'
+      volumes: [/config]
+      memoryMb: 256

@@ -1,0 +1,20 @@
+title: Ubuntu Server
+category: Systems
+about: A virtual machine with Ubuntu, with five years of updates.
+
+website: https://ubuntu.com/server
+docs: https://documentation.ubuntu.com/server/
+code: https://launchpad.net/ubuntu
+license: Free software, see ubuntu.com/legal
+origin: Cloud image of Canonical.
+after: >-
+  Sign in with SSH at its address, or on its screen at Virtual machines. Install updates in it as
+  on any other computer.
+
+machine:
+  follow: ubuntu
+  ports: [tcp/22]
+  cpus: 2
+  memoryMb: 2048
+  diskGb: 20
+  login: needed

@@ -1,0 +1,20 @@
+title: AlmaLinux
+category: Systems
+about: A virtual machine with AlmaLinux, which works like Red Hat Enterprise Linux.
+
+website: https://almalinux.org/
+docs: https://wiki.almalinux.org/
+code: https://git.almalinux.org/
+license: Free software
+origin: Cloud image of the AlmaLinux project.
+after: >-
+  Sign in with SSH at its address, or on its screen at Virtual machines. Install updates in it as
+  on any other computer.
+
+machine:
+  follow: almalinux
+  ports: [tcp/22]
+  cpus: 2
+  memoryMb: 2048
+  diskGb: 20
+  login: needed

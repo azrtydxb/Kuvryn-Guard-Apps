@@ -1,0 +1,20 @@
+title: Fedora
+category: Systems
+about: A virtual machine with Fedora, which has new versions of everything early.
+
+website: https://fedoraproject.org/cloud/
+docs: https://docs.fedoraproject.org/
+code: https://src.fedoraproject.org/
+license: Free software
+origin: Cloud image of the Fedora project.
+after: >-
+  Sign in with SSH at its address, or on its screen at Virtual machines. Install updates in it as
+  on any other computer.
+
+machine:
+  follow: fedora
+  ports: [tcp/22]
+  cpus: 2
+  memoryMb: 2048
+  diskGb: 20
+  login: needed

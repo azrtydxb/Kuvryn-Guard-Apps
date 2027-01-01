@@ -1,0 +1,41 @@
+# Signs the catalogue and publishes it as a release. Firewalls fetch catalogue.json from the
+# latest one. There is a new release each time, so nobody ever gets half a file.
+name: Publish
+on:
+  push:
+    branches: [main]
+    paths: [apps/**, tools/catalog.py, .github/workflows/publish.yml]
+  workflow_call:
+    secrets:
+      CATALOGUE_KEY: { required: true }
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: publish }
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # The newest one, also when another job of this run has just made it.
+      - uses: actions/checkout@v7
+        with: { ref: main, persist-credentials: false }
+      - run: python3 tools/catalog.py build catalogue.txt
+      - name: Sign it
+        env: { KEY: "${{ secrets.CATALOGUE_KEY }}" }
+        run: |
+          [ -n "$KEY" ] || { echo "Add the secret CATALOGUE_KEY first" >&2; exit 1; }
+          (umask 077; echo "$KEY" >"$RUNNER_TEMP/key.pem")
+          python3 tools/catalog.py sign catalogue.txt "$RUNNER_TEMP/key.pem" catalogue.json
+          openssl pkey -in "$RUNNER_TEMP/key.pem" -pubout -outform DER | tail -c 32 | base64 >"$RUNNER_TEMP/public"
+          rm "$RUNNER_TEMP/key.pem"
+          # Firewalls know only this one. With another key they would refuse the catalogue.
+          diff catalogue.pub "$RUNNER_TEMP/public"
+      - name: Publish it
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          version=$(date -u +%Y.%m.%d)-${{ github.run_number }}${{ github.run_attempt }}
+          gh release create "$version" catalogue.json --target "$(git rev-parse HEAD)" --latest --title "Catalogue of $(date -u '+%-d %B %Y')" \
+            --notes "Kuvryn Guard fetches this by itself. What changed: ${{ github.server_url }}/${{ github.repository }}/commits/main"
+          gh release list --limit 200 --json tagName --jq '.[40:][].tagName' | while read -r old; do gh release delete "$old" --yes --cleanup-tag; done

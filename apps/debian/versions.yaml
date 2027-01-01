@@ -1,0 +1,5 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '13'
+  disks:
+    amd64: { url: 'https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2' }
+    arm64: { url: 'https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-arm64.qcow2' }

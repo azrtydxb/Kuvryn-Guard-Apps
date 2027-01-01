@@ -1,0 +1,26 @@
+title: ntfy
+category: Monitoring
+about: Sends messages to your phone. Scripts and alerts reach it with a simple web request.
+
+website: https://ntfy.sh/
+docs: https://docs.ntfy.sh/
+code: https://github.com/binwiederhier/ntfy
+notes: https://github.com/binwiederhier/ntfy/releases/tag/{tag}
+license: Apache-2.0 or GPL-2.0
+origin: Published by the maker.
+logo: { file: logo.svg, from: 'https://github.com/binwiederhier/ntfy/blob/main/web/src/img/ntfy.svg', license: Apache-2.0 or GPL-2.0 }
+after: Anybody who can open it can read and send messages, until you add users to its configuration.
+
+container:
+  web: http://{address}
+  ports: [tcp/80]
+  parts:
+    - image: docker.io/binwiederhier/ntfy
+      tags: 'v2\.\d+\.\d+'
+      arguments: [serve]
+      volumes: [/etc/ntfy, /var/cache/ntfy]
+      memoryMb: 128
+      environment:
+        NTFY_BASE_URL: http://{address}
+        NTFY_CACHE_FILE: /var/cache/ntfy/cache.db
+        NTFY_AUTH_FILE: /etc/ntfy/user.db

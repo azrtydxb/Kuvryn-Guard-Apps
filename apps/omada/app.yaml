@@ -1,0 +1,26 @@
+title: Omada Controller
+category: Network
+about: Controller for access points, switches and gateways of TP-Link Omada.
+
+website: https://support.omadanetworks.com/
+docs: https://github.com/mbentley/docker-omada-controller#readme
+code: https://github.com/mbentley/docker-omada-controller
+license: Proprietary, with MongoDB under SSPL 1.0
+origin: Packaged by Matt Bentley, who is not connected to TP-Link.
+terms:
+  - { title: Terms of use of TP-Link, url: 'https://privacy.tp-link.com/web/official/terms-of-use' }
+  - { title: Server Side Public License of MongoDB, url: 'https://www.mongodb.com/legal/licensing/server-side-public-license' }
+after: >-
+  Devices in another network do not find the controller by themselves. Set the
+  controller address on each device, or hand it out with DHCP option 138. In a bridge
+  of the network of the devices they find it without that.
+
+container:
+  processor: mongodb
+  web: https://{address}:8043
+  ports: [tcp/8043, tcp/8088, tcp/8843, tcp/29811-29817, udp/19810, udp/27001, udp/29810]
+  parts:
+    - image: docker.io/mbentley/omada-controller
+      tags: '\d+\.\d+\.\d+\.\d+'
+      volumes: [/opt/tplink/EAPController/data, /opt/tplink/EAPController/logs]
+      memoryMb: 2560

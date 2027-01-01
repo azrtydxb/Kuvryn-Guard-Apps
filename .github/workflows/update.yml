@@ -1,0 +1,85 @@
+# Looks for newer versions every day, starts them, and publishes those that work. Nobody has
+# to do anything. An issue tells about one that does not work, and people keep getting the
+# version before. On Sundays all systems start, because their images change without notice.
+name: Update
+on:
+  schedule:
+    - cron: '17 3 * * 1-6'
+    - cron: '17 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      all: { type: boolean, default: false, description: Start everything and not only what is new }
+permissions:
+  contents: read
+concurrency: { group: update }
+jobs:
+  look:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      containers: ${{ steps.look.outputs.containers }}
+      machines: ${{ steps.look.outputs.machines }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALL: ${{ github.event.schedule == '17 3 * * 0' || inputs.all }}
+        run: |
+          python3 tools/catalog.py build "$RUNNER_TEMP/before.json"
+          # One that does not answer today is asked again tomorrow.
+          python3 tools/update.py || true
+          python3 tools/catalog.py check
+          [ "$ALL" != true ] || echo '{"apps": []}' >"$RUNNER_TEMP/before.json"
+          python3 tools/catalog.py changed "$RUNNER_TEMP/before.json" | tee -a "$GITHUB_OUTPUT"
+          git diff
+      - uses: actions/upload-artifact@v7
+        with: { name: versions, path: "apps/*/versions.yaml", retention-days: 5 }
+  start:
+    needs: look
+    uses: ./.github/workflows/start.yml
+    with:
+      containers: ${{ needs.look.outputs.containers }}
+      machines: ${{ needs.look.outputs.machines }}
+      before: ${{ github.sha }}
+      versions: versions
+  adopt:
+    needs: [look, start]
+    if: ${{ !cancelled() && needs.look.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: write, issues: write }
+    outputs:
+      changed: ${{ steps.adopt.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: versions, path: new }
+      - uses: actions/download-artifact@v8
+        with: { pattern: "works-*", path: works }
+      - id: adopt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONTAINERS: ${{ needs.look.outputs.containers }}
+          MACHINES: ${{ needs.look.outputs.machines }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mkdir -p works
+          python3 tools/adopt.py new works
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ -n "$(git status --porcelain apps)" ]; then
+            git add apps
+            git commit -q -F "$RUNNER_TEMP/message"
+            git push
+            echo changed=true >>"$GITHUB_OUTPUT"
+          fi
+  publish:
+    needs: adopt
+    if: ${{ !cancelled() && needs.adopt.outputs.changed == 'true' }}
+    permissions: { contents: write }
+    uses: ./.github/workflows/publish.yml
+    secrets:
+      CATALOGUE_KEY: ${{ secrets.CATALOGUE_KEY }}

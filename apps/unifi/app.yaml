@@ -1,0 +1,50 @@
+title: UniFi Network
+category: Network
+about: Controller for access points, switches and gateways of Ubiquiti.
+
+website: https://ui.com/download
+docs: https://docs.linuxserver.io/images/docker-unifi-network-application/
+code: https://github.com/linuxserver/docker-unifi-network-application
+notes: https://github.com/linuxserver/docker-unifi-network-application/releases/tag/{tag}
+license: Proprietary, with MongoDB under SSPL 1.0
+origin: Packaged by LinuxServer.io. MongoDB comes from Docker's official image.
+terms:
+  - { title: License agreement of Ubiquiti, url: 'https://www.ui.com/legal/eula/' }
+  - { title: Server Side Public License of MongoDB, url: 'https://www.mongodb.com/legal/licensing/server-side-public-license' }
+after: >-
+  Devices in another network do not find the controller by themselves. Set the inform
+  host in the controller to the address where devices open this app, and give it to each device, or
+  hand it out with DHCP option 43. In a bridge of the network of the devices they find it
+  without that.
+
+container:
+  processor: mongodb
+  web: https://{address}:8443
+  ports: [tcp/8443, tcp/8080, tcp/6789, tcp/8843, tcp/8880, udp/3478, udp/10001]
+  parts:
+    - image: docker.io/linuxserver/unifi-network-application
+      tags: '\d+\.\d+\.\d+-ls\d+'
+      volumes: [/config]
+      memoryMb: 1792
+      # It looks for its database for half a minute only, and then never again.
+      waitFor: 127.0.0.1:27017
+      environment:
+        MONGO_HOST: 127.0.0.1
+        MONGO_PORT: '27017'
+        MONGO_DBNAME: unifi
+        MONGO_USER: unifi
+        MONGO_PASS: '{secret}'
+        MONGO_AUTHSOURCE: admin
+        MEM_LIMIT: '1024'
+        MEM_STARTUP: '256'
+    - name: db
+      companion: true
+      image: docker.io/library/mongo
+      tags: '8\.0\.\d+'
+      volumes: [/data/db, /data/configdb]
+      # Only for the app in the same pod.
+      arguments: [--bind_ip, 127.0.0.1]
+      memoryMb: 1024
+      environment:
+        MONGO_INITDB_ROOT_USERNAME: unifi
+        MONGO_INITDB_ROOT_PASSWORD: '{secret}'

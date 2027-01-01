@@ -1,0 +1,5 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '2026.12.4'
+  notes: 'https://github.com/home-assistant/core/releases/tag/2026.12.4'
+  images:
+    main: docker.io/homeassistant/home-assistant:2026.12.4@sha256:c3df3045f5b54ba0d889fe0f584284fb0c0feb249e2cfd93c1908e831d6cbfea

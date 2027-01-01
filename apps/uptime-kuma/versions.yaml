@@ -1,0 +1,5 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '2.5.14'
+  notes: 'https://github.com/louislam/uptime-kuma/releases/tag/2.5.14'
+  images:
+    main: docker.io/louislam/uptime-kuma:2.5.14-slim@sha256:6ac8eceb49528f1497052c4e019aa73723e0b2da45e4f56f67c7a68f94836a65

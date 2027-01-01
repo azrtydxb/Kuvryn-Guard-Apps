@@ -1,0 +1,10 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '26.04 LTS'
+  disks:
+    amd64: { url: 'https://cloud-images.ubuntu.com/releases/resolute/release/ubuntu-26.04-server-cloudimg-amd64.img' }
+    arm64: { url: 'https://cloud-images.ubuntu.com/releases/resolute/release/ubuntu-26.04-server-cloudimg-arm64.img' }
+- version: '24.04 LTS'
+  added: '2027-01-01'
+  disks:
+    amd64: { url: 'https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img' }
+    arm64: { url: 'https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-arm64.img' }

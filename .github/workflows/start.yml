@@ -1,0 +1,61 @@
+# Starts apps and virtual machines. Others call it with what to start. Each one that works
+# leaves an artifact, so that one that does not work holds up no other.
+name: Start
+on:
+  workflow_call:
+    inputs:
+      containers: { type: string, default: "[]", description: Names of apps as JSON }
+      machines: { type: string, default: "[]", description: "Names of systems as JSON, such as debian=13" }
+      before: { type: string, default: "", description: The commit to update from }
+      versions: { type: string, default: "", description: Artifact with other versions.yaml files }
+permissions:
+  contents: read
+jobs:
+  container:
+    if: inputs.containers != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(inputs.containers) }}
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    name: ${{ matrix.app }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: { APP: "${{ matrix.app }}", BEFORE: "${{ inputs.before }}" }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - if: inputs.versions != ''
+        uses: actions/download-artifact@v8
+        with: { name: "${{ inputs.versions }}", path: apps }
+      - name: Start it, also with the data of the version before
+        run: |
+          before=()
+          if [ -n "$BEFORE" ] && git worktree add -q "$RUNNER_TEMP/before" "$BEFORE" && python3 "$RUNNER_TEMP/before/tools/catalog.py" build "$RUNNER_TEMP/before.json"; then
+            before=(--before "$RUNNER_TEMP/before.json")
+          fi
+          sudo python3 test/containers.py "${before[@]}" "$APP"
+          echo ok >ok
+      - uses: actions/upload-artifact@v7
+        with: { name: "works-${{ matrix.app }}-${{ matrix.os }}", path: ok, retention-days: 1 }
+  machine:
+    if: inputs.machines != '[]'
+    strategy:
+      fail-fast: false
+      matrix: { app: "${{ fromJSON(inputs.machines) }}" }
+    name: ${{ matrix.app }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env: { APP: "${{ matrix.app }}" }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - if: inputs.versions != ''
+        uses: actions/download-artifact@v8
+        with: { name: "${{ inputs.versions }}", path: apps }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf xorriso xz-utils >/dev/null
+      - run: |
+          sudo python3 test/machines.py "$APP"
+          echo ok >ok
+      - uses: actions/upload-artifact@v7
+        with: { name: "works-${{ matrix.app }}", path: ok, retention-days: 1 }

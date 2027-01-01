@@ -1,0 +1,5 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '6.3.3'
+  notes: 'https://github.com/linuxserver/docker-librespeed/releases/tag/v6.3.3-ls310'
+  images:
+    main: docker.io/linuxserver/librespeed:v6.3.3-ls310@sha256:52473e2e0aa24a84391d66b0f1aeb591864af7de9cb4aaa229773aba351b94ed

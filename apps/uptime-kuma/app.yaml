@@ -1,0 +1,21 @@
+title: Uptime Kuma
+category: Monitoring
+about: Watches websites and devices, and tells you when one stops answering.
+
+website: https://uptimekuma.org/
+docs: https://github.com/louislam/uptime-kuma/wiki
+code: https://github.com/louislam/uptime-kuma
+notes: https://github.com/louislam/uptime-kuma/releases/tag/{version}
+license: MIT
+origin: Published by the maker.
+logo: { file: logo.svg, from: 'https://github.com/louislam/uptime-kuma/blob/master/public/icon.svg', license: MIT }
+after: Choose SQLite as the database when it asks.
+
+container:
+  web: http://{address}:3001
+  ports: [tcp/3001]
+  parts:
+    - image: docker.io/louislam/uptime-kuma
+      tags: '2\.\d+\.\d+-slim'
+      volumes: [/app/data]
+      memoryMb: 512
