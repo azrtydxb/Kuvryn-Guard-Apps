@@ -98,8 +98,6 @@ def start(app, version, work):
             f.write(json.dumps({"instance-id": "test", "local-hostname": app["name"]}))
         run("xorriso", "-as", "genisoimage", "-quiet", "-V", "cidata", "-J", "-r", "-o", work + "/seed.iso", work + "/seed")
         cmd += ["-drive", f"file={work}/seed.iso,format=raw,if=virtio,readonly=on"]
-    if os.environ.get("SLOW"):  # Percent of one processor
-        cmd = ["systemd-run", "--scope", "-q", "-p", f"CPUQuota={os.environ['SLOW']}%"] + cmd
     return subprocess.Popen(cmd), m.get("web", "").replace("{address}", "127.0.0.1"), ports
 
 
@@ -130,8 +128,6 @@ def settled(inside, service, machine):
         time.sleep(MINUTES["quiet"] * 60)
         if state() != before:
             raise RuntimeError(f"{service} started again: {before}, then {state()}")
-        if os.environ.get("SLOW"):
-            print(inside(r"""sudo bash -c 'sed -i "s/{1..60}/{1..6}/" /usr/local/sbin/install-unifi-os; systemctl stop uosserver; cd /; u=$(id -u uosserver); sudo -u uosserver XDG_RUNTIME_DIR=/run/user/$u podman rm -f uosserver; sudo -u uosserver XDG_RUNTIME_DIR=/run/user/$u podman ps -a; for n in 1 2; do systemctl stop uosserver; echo try $n; systemctl start install-unifi-os; echo exit $?; systemctl stop install-unifi-os; ls -la /var/lib/install-unifi-os; done' 2>&1""").stdout, flush=True)
         # After a failure it runs again on a machine that has everything.
         again = inside(f"date +%s; sudo systemctl start {service}")
         if again.returncode or not done(state()):

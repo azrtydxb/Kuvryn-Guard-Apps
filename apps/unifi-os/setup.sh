@@ -10,8 +10,8 @@ cat >/usr/local/sbin/install-unifi-os <<'EOF'
 set -euxo pipefail
 export DEBIAN_FRONTEND=noninteractive
 keep=/var/lib/install-unifi-os
-# Ubiquiti's installer gives up when the server takes more than a minute to start, but the server goes
-# on starting. A second run only says that this version is installed, and fails. So the page decides.
+# When Ubiquiti's installer runs again, it only says that this version is installed, and fails. So after a
+# try that was cut short, by a restart for example, the page of the server decides whether all is done.
 done_when_it_answers() {
   set +x
   for _ in {1..60}; do

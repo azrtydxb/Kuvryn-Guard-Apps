@@ -55,8 +55,7 @@ jobs:
         with: { name: "${{ inputs.versions }}", path: apps }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf xorriso xz-utils >/dev/null
       - run: |
-          [ "$APP" != unifi-os= ] || SLOW=200
-          sudo SLOW="${SLOW:-}" python3 test/machines.py "$APP"
+          sudo python3 test/machines.py "$APP"
           echo ok >ok
       - uses: actions/upload-artifact@v7
         with: { name: "works-${{ matrix.app }}", path: ok, retention-days: 1 }
