@@ -3,7 +3,7 @@ category: Identity
 about: Small LDAP directory of users and groups, with a web interface and password reset.
 
 website: https://github.com/lldap/lldap
-docs: https://github.com/lldap/lldap/blob/main/docs/README.md
+docs: https://github.com/lldap/lldap#readme
 code: https://github.com/lldap/lldap
 notes: https://github.com/lldap/lldap/releases/tag/{tag}
 license: GPL-3.0-only

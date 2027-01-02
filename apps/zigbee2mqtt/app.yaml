@@ -3,7 +3,7 @@ category: Home
 about: Connects Zigbee devices to MQTT through a coordinator on the network.
 
 website: https://www.zigbee2mqtt.io/
-docs: https://www.zigbee2mqtt.io/guide/
+docs: https://www.zigbee2mqtt.io/guide/getting-started/
 code: https://github.com/Koenkk/zigbee2mqtt
 notes: https://github.com/Koenkk/zigbee2mqtt/releases/tag/{version}
 license: GPL-3.0-only
