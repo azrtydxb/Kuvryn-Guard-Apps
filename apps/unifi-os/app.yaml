@@ -1,6 +1,6 @@
 title: UniFi OS Server
 category: Network
-about: The newer controller of Ubiquiti for access points, switches and gateways, with the features of a UniFi console. It runs in a virtual machine with Ubuntu.
+about: The current controller of Ubiquiti for access points, switches and gateways, with the features of a UniFi console. It runs in a virtual machine with Ubuntu.
 
 website: https://ui.com/download
 docs: https://help.ui.com/hc/en-us/articles/34210126298775
@@ -13,7 +13,7 @@ terms:
 after: >-
   The first start takes a few minutes, because the machine installs the server itself. UniFi devices in
   another network do not find it by themselves. Set the inform host in it to the address
-  of this machine, and give it to each device, or hand it out with DHCP option 43. To move from UniFi Network,
+  of this machine, and give it to each device, or hand it out with DHCP option 43. To move from UniFi Network (legacy),
   make a backup there and restore it here. Ubiquiti's server updates itself, also Ubuntu does.
 
 machine:
