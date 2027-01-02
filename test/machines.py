@@ -121,7 +121,7 @@ def settled(inside, service, machine):
     """Waits until the service of a setup.sh is done for good. One that goes on trying may download without end,
     and nobody sees it, because the page of the app is there already."""
     def state():
-        out = inside(f"systemctl show {service} -p Result,ActiveState,NRestarts,InvocationID,UnitFileState").stdout
+        out = inside(f"systemctl show {service} -p Result,ActiveState,UnitFileState; echo Starts=$(sudo journalctl -u {service} -o cat | grep -c ^Starting)").stdout
         return dict(l.split("=", 1) for l in out.splitlines())
     done = lambda s: (s.get("ActiveState"), s.get("Result"), s.get("UnitFileState")) == ("inactive", "success", "disabled")
     try:
@@ -130,13 +130,15 @@ def settled(inside, service, machine):
         time.sleep(MINUTES["quiet"] * 60)
         if state() != before:
             raise RuntimeError(f"{service} started again: {before}, then {state()}")
+        if os.environ.get("SLOW"):
+            print(inside(r"""sudo bash -c 'sed -i "s/{1..60}/{1..6}/" /usr/local/sbin/install-unifi-os; systemctl stop uosserver; cd /; u=$(id -u uosserver); sudo -u uosserver XDG_RUNTIME_DIR=/run/user/$u podman rm -f uosserver; sudo -u uosserver XDG_RUNTIME_DIR=/run/user/$u podman ps -a; for n in 1 2; do systemctl stop uosserver; echo try $n; systemctl start install-unifi-os; echo exit $?; systemctl stop install-unifi-os; ls -la /var/lib/install-unifi-os; done' 2>&1""").stdout, flush=True)
         # After a failure it runs again on a machine that has everything.
-        again = inside(f"sudo systemctl start {service}")
+        again = inside(f"date +%s; sudo systemctl start {service}")
         if again.returncode or not done(state()):
             raise RuntimeError(f"{service} fails when it runs again: {again.stderr} {state()}")
-        if "https://" in inside(f"sudo journalctl _SYSTEMD_INVOCATION_ID=$(systemctl show {service} -p InvocationID --value) -o cat | grep -v 127.0.0.1").stdout:
+        if "https://" in inside(f"sudo journalctl -u {service} -o cat --since @{again.stdout.strip()}").stdout:
             raise RuntimeError(f"{service} downloads again what is there already")
-        return f"{service} ends {took:.0f} s later and stays so, after {before['NRestarts']} new tries"
+        return f"{service} ends {took:.0f} s later and stays so, it took {before['Starts']} tries"
     finally:
         print(inside(f"systemctl status {service} --no-pager -n 0; sudo journalctl --no-pager -o short-monotonic -u {service} | cut -c1-300 | tail -250").stdout, flush=True)
 
