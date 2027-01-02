@@ -46,7 +46,7 @@ finds the newest one.
 ### Logos
 
 Every app shows the logo of its makers, so that people recognize it. Take it from the makers, and say in `logo:`
-where it comes from, its license and whose trademark it is. Never redraw or recolour it, only scale it. Without one,
+where it comes from, its license and whose trademark it is. Never redraw or recolour it, only scale it. It must be visible on a dark and on a light page. Without one,
 the firewall shows a neutral icon. A file has at most 64 KB.
 
 Grafana, Ubuntu, UniFi and Omada do not give a general permission for their logos. They are here only to name the app
