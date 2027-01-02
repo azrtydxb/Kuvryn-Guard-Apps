@@ -8,6 +8,7 @@ code: https://github.com/home-assistant/core
 notes: https://github.com/home-assistant/core/releases/tag/{version}
 license: Apache-2.0
 origin: Published by the makers.
+logo: { file: logo.png, from: 'https://github.com/home-assistant/frontend/blob/dev/public/static/icons/favicon-512x512.png', license: 'Apache-2.0, trademark of the Open Home Foundation' }
 after: >-
   It finds most devices only in its own network. Use a bridge of the network of
   your smart devices for that. USB and Bluetooth of the firewall do not reach it.

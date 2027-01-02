@@ -7,6 +7,7 @@ docs: https://github.com/mbentley/docker-omada-controller#readme
 code: https://github.com/mbentley/docker-omada-controller
 license: Proprietary, with MongoDB under SSPL 1.0
 origin: Packaged by Matt Bentley, who is not connected to TP-Link.
+logo: { file: logo.png, from: 'https://hub.docker.com/r/mbentley/omada-controller', license: 'Trademark of TP-Link' }
 terms:
   - { title: Terms of use of TP-Link, url: 'https://privacy.tp-link.com/web/official/terms-of-use' }
   - { title: Server Side Public License of MongoDB, url: 'https://www.mongodb.com/legal/licensing/server-side-public-license' }

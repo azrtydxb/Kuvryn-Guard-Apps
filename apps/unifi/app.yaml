@@ -8,6 +8,7 @@ code: https://github.com/linuxserver/docker-unifi-network-application
 notes: https://github.com/linuxserver/docker-unifi-network-application/releases/tag/{tag}
 license: Proprietary, with MongoDB under SSPL 1.0
 origin: Packaged by LinuxServer.io. MongoDB comes from Docker's official image.
+logo: { file: logo.png, from: 'https://hub.docker.com/r/linuxserver/unifi-network-application', license: 'Trademark of Ubiquiti' }
 terms:
   - { title: License agreement of Ubiquiti, url: 'https://www.ui.com/legal/eula/' }
   - { title: Server Side Public License of MongoDB, url: 'https://www.mongodb.com/legal/licensing/server-side-public-license' }

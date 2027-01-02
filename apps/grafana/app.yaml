@@ -8,6 +8,7 @@ code: https://github.com/grafana/grafana
 notes: https://github.com/grafana/grafana/releases/tag/v{version}
 license: AGPL-3.0-only
 origin: Published by the makers.
+logo: { file: logo.svg, from: 'https://github.com/grafana/grafana/blob/main/public/img/grafana_icon.svg', license: 'AGPL-3.0-only, trademark of Grafana Labs' }
 after: Sign in as admin with the password you chose. A later change of it happens in Grafana.
 
 container:

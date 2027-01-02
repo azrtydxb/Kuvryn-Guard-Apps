@@ -6,6 +6,7 @@ website: https://ui.com/download
 docs: https://help.ui.com/hc/en-us/articles/34210126298775
 license: Proprietary, free of charge
 origin: Ubuntu, which downloads the installer from Ubiquiti.
+logo: { file: logo.png, from: 'https://hub.docker.com/r/linuxserver/unifi-network-application', license: 'Trademark of Ubiquiti' }
 terms:
   - { title: License agreement of Ubiquiti, url: 'https://www.ui.com/legal/eula/' }
   - { title: Terms of service of Ubiquiti, url: 'https://www.ui.com/legal/termsofservice/' }
