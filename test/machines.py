@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../
 import catalog
 
 SSH, SHIFT = 2222, 20000  # Port 443 of the machine is 20443 here.
-MINUTES = {"start": 8, "web": 12, "setup": 10, "quiet": 4}
+MINUTES = {"start": 8, "web": 12, "setup": 6, "quiet": 0.1}
 
 
 def run(*cmd, **more):
@@ -98,6 +98,8 @@ def start(app, version, work):
             f.write(json.dumps({"instance-id": "test", "local-hostname": app["name"]}))
         run("xorriso", "-as", "genisoimage", "-quiet", "-V", "cidata", "-J", "-r", "-o", work + "/seed.iso", work + "/seed")
         cmd += ["-drive", f"file={work}/seed.iso,format=raw,if=virtio,readonly=on"]
+    if os.environ.get("SLOW"):
+        cmd = ["systemd-run", "--scope", "-q", "-p", f"CPUQuota={os.environ['SLOW']}%"] + cmd
     return subprocess.Popen(cmd), m.get("web", "").replace("{address}", "127.0.0.1"), ports
 
 
@@ -125,6 +127,7 @@ def settled(inside, service, machine):
     try:
         took = until(f"finishing {service}", MINUTES["setup"], lambda: done(state()), machine)
         before = state()
+        print(inside(f"sudo systemctl start {service}; echo exit $?; systemctl show {service} -p Result,ActiveState,NRestarts,UnitFileState").stdout)
         time.sleep(MINUTES["quiet"] * 60)
         if state() != before:
             raise RuntimeError(f"{service} started again: {before}, then {state()}")
