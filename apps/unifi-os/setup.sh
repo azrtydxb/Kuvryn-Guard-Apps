@@ -1,29 +1,54 @@
 #!/bin/bash
 # Runs once as root, when the machine starts for the first time.
 # Ubiquiti says what it needs: https://help.ui.com/hc/en-us/articles/34210126298775
-# A service tries again until it is done, because the internet can be away at first.
+# A service tries again, because the internet can be away at first. It waits longer each time, and
+# gives up after ten times until the machine starts again.
 set -eu
 [ -e /swapfile ] || { fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo '/swapfile none swap sw 0 0' >>/etc/fstab; }
 cat >/usr/local/sbin/install-unifi-os <<'EOF'
 #!/bin/bash
 set -euxo pipefail
 export DEBIAN_FRONTEND=noninteractive
+keep=/var/lib/install-unifi-os
+# Ubiquiti's installer gives up when the server takes more than a minute to start, but the server goes
+# on starting. A second run only says that this version is installed, and fails. So the page decides.
+done_when_it_answers() {
+  set +x
+  for _ in {1..60}; do
+    if systemctl is-enabled -q uosserver && curl -fsk -m 5 -o /dev/null https://127.0.0.1:11443/; then
+      echo "UniFi OS Server answers."
+      rm -rf "$keep"
+      systemctl disable install-unifi-os
+      exit 0
+    fi
+    sleep 10
+  done
+  set -x
+}
+force=
+if systemctl is-enabled -q uosserver; then
+  done_when_it_answers
+  force=--force-install
+fi
 apt-get -o DPkg::Lock::Timeout=300 update
 apt-get -o DPkg::Lock::Timeout=300 install -y podman slirp4netns uidmap curl jq nftables
 systemctl enable --now unifi-os-https
 case $(uname -m) in x86_64) for=linux-x64 ;; *) for=linux-arm64 ;; esac
-cd /var/tmp
-curl -fsS "https://fw-update.ubnt.com/api/firmware-latest?filter=eq~~product~~unifi-os-server&filter=eq~~platform~~$for" | jq -e '._embedded.firmware[0]' >unifi-os.json
-url=$(jq -er ._links.data.href unifi-os.json)
-sum=$(jq -er .sha256_checksum unifi-os.json)
+mkdir -p "$keep"
+cd "$keep"
+curl -fsS "https://fw-update.ubnt.com/api/firmware-latest?filter=eq~~product~~unifi-os-server&filter=eq~~platform~~$for" | jq -e '._embedded.firmware[0]' >newest.json
+url=$(jq -er ._links.data.href newest.json)
+sum=$(jq -er .sha256_checksum newest.json)
 [[ $url == https://* ]]
-curl -fsS --retry 5 -o unifi-os-server "$url"
-echo "$sum  unifi-os-server" | sha256sum -c
-chmod +x unifi-os-server
-echo y | ./unifi-os-server
-systemctl is-enabled uosserver
-rm -f unifi-os-server unifi-os.json
-systemctl disable install-unifi-os
+# It is large, so one that arrived whole is used again after a failure.
+if ! echo "$sum  installer" | sha256sum -c; then
+  curl -fsS --retry 5 -o installer "$url"
+  echo "$sum  installer" | sha256sum -c
+fi
+chmod +x installer
+echo y | ./installer $force || echo "The installer failed. Maybe the server starts anyway."
+done_when_it_answers
+exit 1
 EOF
 chmod 755 /usr/local/sbin/install-unifi-os
 cat >/etc/systemd/system/install-unifi-os.service <<'EOF'
@@ -31,13 +56,16 @@ cat >/etc/systemd/system/install-unifi-os.service <<'EOF'
 Description=Install UniFi OS Server
 Wants=network-online.target
 After=network-online.target
-StartLimitIntervalSec=0
+StartLimitIntervalSec=2d
+StartLimitBurst=10
 [Service]
 Type=oneshot
 Environment=HOME=/root
 ExecStart=/usr/local/sbin/install-unifi-os
 Restart=on-failure
 RestartSec=60
+RestartSteps=6
+RestartMaxDelaySec=1h
 [Install]
 WantedBy=multi-user.target
 EOF
