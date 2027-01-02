@@ -22,9 +22,10 @@ SIGNED_AS = b"Kuvryn Guard catalogue\n"
 MAX_LOGO = 64 << 10
 
 TEXTS = {"title": 60, "category": 30, "about": 300, "license": 200, "origin": 300}
-APP = {*TEXTS, "website", "docs", "code", "notes", "terms", "logo", "after", "container", "machine"}
+APP = {*TEXTS, "website", "docs", "code", "notes", "terms", "logo", "after", "storage", "container", "machine"}
 CONTAINER = {"processor", "web", "ports", "settings", "parts"}
 PART = {"name", "companion", "image", "tags", "user", "volumes", "arguments", "environment", "memoryMb", "waitFor"}
+STORAGE = {"folder", "title", "part"}
 SETTING = {"name", "title", "help", "placeholder", "required", "secret"}
 MACHINE = {"follow", "processor", "web", "ports", "cpus", "memoryMb", "diskGb", "firmware", "login", "setup"}
 VERSION = {"version", "added", "notes", "tested", "images", "disks"}
@@ -119,7 +120,7 @@ def check(name):
     if "web" in run and not re.match(r"https?://\{address\}|\{[A-Z_]+\}$", run["web"]):
         bad.append("web starts with http://{address} or https://{address}, or is a setting")
     if "container" in app:
-        keys("container", run, CONTAINER, {"parts", "web"})
+        keys("container", run, CONTAINER, {"parts"})
         settings = run.get("settings", [])
         for s in settings:
             keys("a setting", s, SETTING, {"name", "title"})
@@ -135,7 +136,13 @@ def check(name):
                 if not isinstance(v, str):
                     bad.append(f"{what}: put {v} in quotes, because settings are text")
                 bad.extend(f"{what} uses {{{x}}}, which nobody fills in" for x in re.findall(r"\{([A-Za-z_]+(?:/[a-z]+)?)\}", str(v)) if x not in known)
+        for s in app.get("storage", []):
+            keys("storage", s, STORAGE, {"folder", "title"})
+            if s.get("folder") not in parts(app).get(s.get("part", "main"), {}).get("volumes", []):
+                bad.append(f"storage: {s.get('folder')} is not one of the volumes of {s.get('part', 'the main part')}")
     else:
+        if "storage" in app:
+            bad.append("storage is for containers")
         keys("machine", run, MACHINE, {"follow", "cpus", "memoryMb", "diskGb", "login"})
         if run.get("login") not in ("needed", "optional", "none"):
             bad.append("login is needed, optional or none")
@@ -198,7 +205,7 @@ def picture(name, file):
 def built(name):
     """An app the way the firewall reads it."""
     app, versions = load(name)
-    out = {"name": name, **{k: app[k] for k in (*TEXTS, "website", "docs", "code", "terms", "after") if app.get(k)}}
+    out = {"name": name, **{k: app[k] for k in (*TEXTS, "website", "docs", "code", "terms", "after", "storage") if app.get(k)}}
     if "logo" in app:
         out["logo"] = picture(name, app["logo"]["file"])
     if "container" in app:

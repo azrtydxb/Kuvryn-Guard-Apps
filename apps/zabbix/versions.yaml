@@ -1,0 +1,8 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '8.0.1'
+  added: '2027-01-02'
+  notes: 'https://www.zabbix.com/rn/rn8.0.1'
+  images:
+    main: docker.io/zabbix/zabbix-web-nginx-pgsql:alpine-8.0.1@sha256:61391f36deca741369c4e204821821e6617415578072a45dd1774ef117a3b109
+    db: docker.io/library/postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    server: docker.io/zabbix/zabbix-server-pgsql:alpine-8.0.1@sha256:4994e01107ed42986a709a892a2496dbef097147973580a3427a405d092730f4

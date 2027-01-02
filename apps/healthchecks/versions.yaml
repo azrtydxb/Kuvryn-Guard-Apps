@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '5.1'
+  added: '2027-01-02'
+  notes: 'https://github.com/linuxserver/docker-healthchecks/releases/tag/v5.1-ls378'
+  images:
+    main: docker.io/linuxserver/healthchecks:v5.1-ls378@sha256:9a66cd963fec8abdb2bbdc9ec429bd06d70578e4e1387f640801d6741c377a28

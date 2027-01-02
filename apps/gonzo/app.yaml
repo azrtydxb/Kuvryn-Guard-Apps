@@ -1,0 +1,30 @@
+title: Gonzo
+category: Downloads
+about: Downloader for Usenet, HTTP, FTP, SFTP, S3, debrid services and BitTorrent, with repair, unpacking and the APIs of SABnzbd and qBittorrent.
+
+website: https://github.com/piwi3910/gonzo
+docs: https://piwi3910.github.io/gonzo/
+code: https://github.com/piwi3910/gonzo
+notes: https://github.com/piwi3910/gonzo/releases/tag/{tag}
+license: Apache-2.0
+origin: Published by the maker.
+logo: { file: logo.png, from: 'https://github.com/piwi3910/gonzo/blob/main/gonzo-logo-square.png', license: 'Apache-2.0' }
+after: >-
+  Create the administrator on the first page, and then add a Usenet server. Sonarr and Radarr use it
+  as a SABnzbd download client on port 8080. Downloads go to /downloads and stay there until you
+  delete them, so give that folder enough space.
+
+# Folders for large data. The firewall offers a disk elsewhere for them.
+storage:
+  - { folder: /downloads, title: Downloads }
+
+container:
+  web: http://{address}:8080
+  ports: [tcp/8080]
+  parts:
+    - image: ghcr.io/piwi3910/gonzo
+      tags: 'v0\.\d+\.\d+'
+      # It refuses to run as root, and its directories have to belong to this user.
+      user: 65532
+      volumes: [/config, /downloads]
+      memoryMb: 1024

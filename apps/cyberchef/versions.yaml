@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '11.7.0'
+  added: '2027-01-02'
+  notes: 'https://github.com/gchq/CyberChef/releases/tag/v11.7.0'
+  images:
+    main: ghcr.io/gchq/cyberchef:11.7.0@sha256:a9a35401a497fa2319d920e06b9e9bfeecb19b99fc9331ce21a5eefc61256c87

@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '5.3.0'
+  added: '2027-01-02'
+  notes: 'https://github.com/openhab/openhab-distro/releases/tag/5.3.0'
+  images:
+    main: docker.io/openhab/openhab:5.3.0@sha256:143fea51ea25de03e852645c01b67439c2a73e1327ac95404ef4552e78e4a5b5

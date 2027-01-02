@@ -1,0 +1,31 @@
+title: VictoriaMetrics
+category: Monitoring
+about: Time series database for metrics. Compatible with Prometheus queries, and accepts remote write and the InfluxDB line protocol.
+
+website: https://victoriametrics.com/
+docs: https://docs.victoriametrics.com/
+code: https://github.com/VictoriaMetrics/VictoriaMetrics
+notes: https://github.com/VictoriaMetrics/VictoriaMetrics/releases/tag/{tag}
+license: Apache-2.0
+origin: Published by the makers.
+logo: { file: logo.png, from: 'https://github.com/VictoriaMetrics/VictoriaMetrics/blob/master/VM_logo.zip', license: 'Apache-2.0, trademark of VictoriaMetrics' }
+after: >-
+  Sign in as admin with the password you chose, at /vmui. Use http://<address>:8428 as a data source
+  of the type Prometheus in Grafana, with the same account. It keeps measurements for 12 months.
+
+container:
+  web: http://{address}:8428/vmui/
+  ports: [tcp/8428]
+  settings:
+    - { name: PASSWORD, title: Password for admin, secret: true, required: true }
+  parts:
+    - image: docker.io/victoriametrics/victoria-metrics
+      tags: 'v1\.\d+\.\d+'
+      user: 0
+      volumes: [/storage]
+      # Passwords do not belong in arguments, so the flags come from the environment.
+      arguments: [-storageDataPath=/storage, -retentionPeriod=12, -envflag.enable]
+      memoryMb: 512
+      environment:
+        httpAuth_username: admin
+        httpAuth_password: '{PASSWORD}'

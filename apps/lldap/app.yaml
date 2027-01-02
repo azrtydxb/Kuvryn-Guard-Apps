@@ -1,0 +1,34 @@
+title: LLDAP
+category: Identity
+about: Small LDAP directory of users and groups, with a web interface and password reset.
+
+website: https://github.com/lldap/lldap
+docs: https://github.com/lldap/lldap/blob/main/docs/README.md
+code: https://github.com/lldap/lldap
+notes: https://github.com/lldap/lldap/releases/tag/{tag}
+license: GPL-3.0-only
+origin: Published by the makers.
+after: >-
+  Sign in as admin with the password you chose. LDAP on port 3890 is not encrypted, so keep it
+  inside trusted networks. This firewall only asks LDAP servers over TLS: for that, enable
+  ldaps_options in lldap_config.toml with a certificate, and use port 6360.
+
+container:
+  web: http://{address}:17170
+  ports: [tcp/17170, tcp/3890, tcp/6360]
+  settings:
+    - { name: BASE_DN, title: Base DN, required: true, placeholder: 'dc=example,dc=com', help: Root of the directory. It cannot be changed later }
+    - { name: PASSWORD, title: Password for admin, help: At least 8 characters, secret: true, required: true }
+  parts:
+    - image: docker.io/lldap/lldap
+      tags: 'v0\.\d+\.\d+'
+      volumes: [/data]
+      memoryMb: 128
+      environment:
+        LLDAP_LDAP_BASE_DN: '{BASE_DN}'
+        LLDAP_LDAP_USER_PASS: '{PASSWORD}'
+        LLDAP_JWT_SECRET: '{secret}'
+        LLDAP_KEY_SEED: '{secret}'
+        LLDAP_LDAP_HOST: 0.0.0.0
+        LLDAP_HTTP_HOST: 0.0.0.0
+        LLDAP_HTTP_URL: http://{address}:17170

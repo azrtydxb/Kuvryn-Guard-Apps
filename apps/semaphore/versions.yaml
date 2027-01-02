@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '2.20.26'
+  added: '2027-01-02'
+  notes: 'https://github.com/semaphoreui/semaphore/releases/tag/v2.20.26'
+  images:
+    main: docker.io/semaphoreui/semaphore:v2.20.26@sha256:354676eb4ccf7e0cf136a68bbe59d1bce1dce63d286af84cb212177eecb6e33e

@@ -1,0 +1,24 @@
+title: PrivateBin
+category: Tools
+about: Shares text, passwords and files through a link that expires. The browser encrypts them, so the server cannot read them.
+
+website: https://privatebin.info/
+docs: https://github.com/PrivateBin/PrivateBin/wiki
+code: https://github.com/PrivateBin/PrivateBin
+notes: https://github.com/PrivateBin/PrivateBin/releases/tag/{version}
+license: Zlib
+origin: Published by the makers.
+logo: { file: logo.svg, from: 'https://github.com/PrivateBin/PrivateBin/blob/master/img/icon.svg', license: 'Zlib' }
+after: >-
+  Browsers only encrypt on pages with https, so publish it with the reverse proxy and a certificate.
+  Anybody who can open it can create a paste.
+
+container:
+  web: http://{address}:8080
+  ports: [tcp/8080]
+  parts:
+    - image: docker.io/privatebin/nginx-fpm-alpine
+      tags: '2\.\d+\.\d+'
+      user: 65534
+      volumes: [/srv/data]
+      memoryMb: 128

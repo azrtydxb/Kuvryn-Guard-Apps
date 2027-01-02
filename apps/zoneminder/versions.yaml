@@ -1,0 +1,7 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '1.38.6'
+  added: '2027-01-02'
+  notes: 'https://github.com/ZoneMinder/zoneminder/releases/tag/1.38.6'
+  images:
+    main: docker.io/zoneminder/zoneminder:1.38.6@sha256:0d1d81cf5de0554eae816d2239d8c9bb990a634c2ebc6ac6b658a8fb325280d0
+    db: docker.io/library/mariadb:11.8.10@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8

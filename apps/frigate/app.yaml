@@ -1,0 +1,31 @@
+title: Frigate
+category: Video surveillance
+about: NVR that detects people, cars and animals with a model on this device. Reckon with 1 CPU core and 1 GB of memory per camera without a graphics chip, 4 GB at least, and with 20 to 60 GB of disk per camera and day if it records all the time.
+
+website: https://frigate.video/
+docs: https://docs.frigate.video/
+code: https://github.com/blakeblackshear/frigate
+notes: https://github.com/blakeblackshear/frigate/releases/tag/v{version}
+license: MIT
+origin: Published by the makers.
+logo: { file: logo.png, from: 'https://github.com/blakeblackshear/frigate/blob/dev/web/public/images/apple-touch-icon.png', license: 'Trademark of Frigate, Inc.' }
+after: >-
+  The log of the container shows the password of the account admin after the first start. Detection runs
+  on the processor, because graphics chips and a Coral of the firewall do not reach it. Let it
+  detect in the low resolution stream of each camera, 1280x720 at most and 5 frames per second. Exits with
+  Bus error mean that its shared memory is too small for the cameras. Port 8554 offers the streams
+  without a password, so let only trusted devices reach it.
+
+# Folders for large data. The firewall offers a disk elsewhere for them.
+storage:
+  - { folder: /media/frigate, title: Recordings }
+
+container:
+  # Its libraries need AVX and AVX2 on amd64.
+  web: https://{address}:8971
+  ports: [tcp/8971, tcp/8554, tcp/8555, udp/8555]
+  parts:
+    - image: ghcr.io/blakeblackshear/frigate
+      tags: '0\.\d+\.\d+'
+      volumes: [/config, /media/frigate]
+      memoryMb: 4096

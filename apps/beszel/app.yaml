@@ -1,0 +1,30 @@
+title: Beszel
+category: Monitoring
+about: Monitors servers and their containers with a small agent on each, with history and alerts.
+
+website: https://beszel.dev/
+docs: https://beszel.dev/guide/getting-started
+code: https://github.com/henrygd/beszel
+notes: https://github.com/henrygd/beszel/releases/tag/v{version}
+license: MIT
+origin: Published by the maker.
+logo: { file: logo.svg, from: 'https://github.com/henrygd/beszel/blob/main/internal/site/public/static/icon.svg', license: 'MIT' }
+after: >-
+  Sign in with the mail address and password you chose. Add system shows the command that installs
+  the agent on a server. Agents connect to this app, or it connects to port 45876 of the server.
+
+container:
+  web: http://{address}:8090
+  ports: [tcp/8090]
+  settings:
+    - { name: EMAIL, title: Mail address of the first user, required: true, placeholder: admin@example.com }
+    - { name: PASSWORD, title: Password of the first user, help: At least 8 characters, secret: true, required: true }
+  parts:
+    - image: docker.io/henrygd/beszel
+      tags: '0\.\d+\.\d+'
+      volumes: [/beszel_data]
+      memoryMb: 256
+      environment:
+        APP_URL: http://{address}:8090
+        USER_EMAIL: '{EMAIL}'
+        USER_PASSWORD: '{PASSWORD}'

@@ -1,0 +1,24 @@
+title: evcc
+category: Home
+about: Charges electric cars with surplus solar power. Supports many wallboxes, inverters, meters and vehicles.
+
+website: https://evcc.io/en/
+docs: https://docs.evcc.io/en/
+code: https://github.com/evcc-io/evcc
+notes: https://github.com/evcc-io/evcc/releases/tag/{version}
+license: MIT
+origin: Published by the makers.
+logo: { file: logo.png, from: 'https://github.com/evcc-io/evcc/blob/master/icon.png', license: 'MIT' }
+after: >-
+  Set the administrator password on the first page. Some devices need a sponsor token of evcc.
+  Chargers with OCPP connect to port 8887. Devices that are found by multicast only work when the
+  app is in their network.
+
+container:
+  web: http://{address}:7070
+  ports: [tcp/7070, tcp/8887]
+  parts:
+    - image: docker.io/evcc/evcc
+      tags: '0\.\d+\.\d+'
+      volumes: [/root/.evcc]
+      memoryMb: 384

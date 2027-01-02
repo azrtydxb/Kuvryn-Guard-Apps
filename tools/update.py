@@ -14,7 +14,13 @@ KEEP = 2  # versions of an app: the newest, and the one before in case of troubl
 INDEX = "application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json"
 say = lambda *text: print(*text, file=sys.stderr)
 numbers = lambda tag: [int(n) for n in re.findall(r"\d+", tag)]
-plain = lambda tag: tag.removeprefix("v").split("-")[0]
+
+
+def plain(tag):
+    """The version in a tag such as v1.2.3-slim, alpine-1.2.3 or 2026-07-14."""
+    if re.fullmatch(r"\d{4}-\d\d-\d\d", tag):
+        return tag
+    return next((p for p in tag.removeprefix("v").split("-") if p[:1].isdigit()), tag)
 
 
 def get(url, headers={}, method="GET"):

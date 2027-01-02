@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '0.44.0'
+  added: '2027-01-02'
+  notes: 'https://github.com/motioneye-project/motioneye/releases/tag/0.44.0'
+  images:
+    main: ghcr.io/motioneye-project/motioneye:0.44.0@sha256:7da31d62e6c46ee8b61280f872801e429ec6f3db81bb23aca11c83863939cade

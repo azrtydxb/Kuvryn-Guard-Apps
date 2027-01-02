@@ -1,0 +1,24 @@
+title: Zigbee2MQTT
+category: Home
+about: Connects Zigbee devices to MQTT through a coordinator on the network.
+
+website: https://www.zigbee2mqtt.io/
+docs: https://www.zigbee2mqtt.io/guide/
+code: https://github.com/Koenkk/zigbee2mqtt
+notes: https://github.com/Koenkk/zigbee2mqtt/releases/tag/{version}
+license: GPL-3.0-only
+origin: Published by the makers.
+logo: { file: logo.svg, from: 'https://github.com/Koenkk/zigbee2mqtt/blob/master/images/logo_vector.svg', license: 'GPL-3.0-only' }
+after: >-
+  It needs a Zigbee coordinator with Ethernet or Wi-Fi, such as tcp://192.168.1.50:6638, because USB
+  of the firewall does not reach it, and an MQTT broker such as Mosquitto. The first page asks for
+  both. It has no password until you set auth_token under Settings, Frontend.
+
+container:
+  web: http://{address}:8080
+  ports: [tcp/8080]
+  parts:
+    - image: docker.io/koenkk/zigbee2mqtt
+      tags: '2\.\d+\.\d+'
+      volumes: [/app/data]
+      memoryMb: 384

@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '0.322.0'
+  added: '2027-01-02'
+  notes: 'https://github.com/evcc-io/evcc/releases/tag/0.322.0'
+  images:
+    main: docker.io/evcc/evcc:0.322.0@sha256:89a7d4f83caf648b7fc524896e8064d1c53ea48193acbcd224e9c431de57ead0

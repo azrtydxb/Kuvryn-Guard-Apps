@@ -1,0 +1,23 @@
+title: openHAB
+category: Home
+about: Home automation platform with rules, independent of vendors and cloud services.
+
+website: https://www.openhab.org/
+docs: https://www.openhab.org/docs/
+code: https://github.com/openhab/openhab-distro
+notes: https://github.com/openhab/openhab-distro/releases/tag/{version}
+license: EPL-2.0
+origin: Published by the makers.
+logo: { file: logo.png, from: 'https://github.com/openhab/openhab-webui/blob/main/bundles/org.openhab.ui.habot/web/src/statics/icons/icon-256x256.png', license: 'EPL-2.0, trademark of the openHAB Foundation' }
+after: >-
+  Create the administrator on the first page. It finds most devices only in its own network, so use
+  a bridge of the network of your smart devices. USB and Bluetooth of the firewall do not reach it.
+
+container:
+  web: http://{address}:8080
+  ports: [tcp/8080, tcp/8443]
+  parts:
+    - image: docker.io/openhab/openhab
+      tags: '5\.\d+\.\d+'
+      volumes: [/openhab/conf, /openhab/userdata, /openhab/addons]
+      memoryMb: 1536

@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '3.17.5'
+  added: '2027-01-02'
+  notes: 'https://github.com/kerberos-io/agent/releases/tag/v3.17.5'
+  images:
+    main: docker.io/kerberos/agent:v3.17.5@sha256:b69592e54947b8482098c460c261ff2cedeb87957ce226a26722aac89c8bea9c

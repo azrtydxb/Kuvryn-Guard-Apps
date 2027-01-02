@@ -1,0 +1,54 @@
+title: Zabbix
+category: Monitoring
+about: Monitors networks, servers and applications by SNMP, agents, ICMP and HTTP, with triggers and alerts.
+
+website: https://www.zabbix.com/
+docs: https://www.zabbix.com/documentation/8.0/en/manual
+code: https://github.com/zabbix/zabbix
+notes: https://www.zabbix.com/rn/rn{version}
+license: AGPL-3.0-only, with PostgreSQL under the PostgreSQL License
+origin: Published by the makers. PostgreSQL comes from Docker’s official image.
+logo: { file: logo.svg, from: 'https://github.com/zabbix/zabbix/blob/master/sass/img/zabbix-logo-compact.svg', license: 'AGPL-3.0-only, trademark of Zabbix' }
+after: >-
+  The first account is Admin with the password zabbix. Change it at once under User settings,
+  Profile, before you let anybody else reach it. Active agents and proxies send to port 10051. The
+  first start takes a few minutes, because it fills the database.
+
+container:
+  web: http://{address}:8080
+  ports: [tcp/8080, tcp/10051]
+  parts:
+    - image: docker.io/zabbix/zabbix-web-nginx-pgsql
+      tags: 'alpine-8\.0\.\d+'
+      memoryMb: 384
+      # The server makes the database before it listens.
+      waitFor: 127.0.0.1:10051
+      environment:
+        DB_SERVER_HOST: 127.0.0.1
+        POSTGRES_USER: zabbix
+        POSTGRES_PASSWORD: '{secret}'
+        POSTGRES_DB: zabbix
+        ZBX_SERVER_HOST: 127.0.0.1
+        ZBX_SERVER_NAME: Zabbix
+    - name: db
+      companion: true
+      image: docker.io/library/postgres
+      tags: '18\.\d+-alpine'
+      volumes: [/var/lib/postgresql]
+      # Only for the app in the same pod.
+      arguments: [-c, listen_addresses=127.0.0.1]
+      memoryMb: 768
+      environment:
+        POSTGRES_USER: zabbix
+        POSTGRES_PASSWORD: '{secret}'
+        POSTGRES_DB: zabbix
+    - name: server
+      companion: true
+      image: docker.io/zabbix/zabbix-server-pgsql
+      tags: 'alpine-8\.0\.\d+'
+      memoryMb: 768
+      environment:
+        DB_SERVER_HOST: 127.0.0.1
+        POSTGRES_USER: zabbix
+        POSTGRES_PASSWORD: '{secret}'
+        POSTGRES_DB: zabbix

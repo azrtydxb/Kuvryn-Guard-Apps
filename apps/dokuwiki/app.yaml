@@ -1,0 +1,22 @@
+title: DokuWiki
+category: Tools
+about: Wiki without a database, for documentation of networks and procedures.
+
+website: https://www.dokuwiki.org/
+docs: https://www.dokuwiki.org/manual
+code: https://github.com/dokuwiki/dokuwiki
+notes: https://www.dokuwiki.org/changes
+license: GPL-2.0-only
+origin: Published by the makers.
+logo: { file: logo.svg, from: 'https://github.com/dokuwiki/dokuwiki/blob/master/lib/tpl/dokuwiki/images/logo.svg', license: 'GPL-2.0-only' }
+after: >-
+  Open /install.php at once to create the administrator and to choose who may read and write.
+
+container:
+  web: http://{address}:8080
+  ports: [tcp/8080]
+  parts:
+    - image: docker.io/dokuwiki/dokuwiki
+      tags: '20\d\d-\d\d-\d\d'
+      volumes: [/storage]
+      memoryMb: 384

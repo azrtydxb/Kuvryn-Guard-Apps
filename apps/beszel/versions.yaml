@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '0.22.0'
+  added: '2027-01-02'
+  notes: 'https://github.com/henrygd/beszel/releases/tag/v0.22.0'
+  images:
+    main: docker.io/henrygd/beszel:0.22.0@sha256:656c76dd6673ad5ae6455b1eb467f681145822bcaa9269bf7c6841e6241a9fe4

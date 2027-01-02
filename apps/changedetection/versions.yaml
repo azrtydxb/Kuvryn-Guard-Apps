@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '0.71.5'
+  added: '2027-01-02'
+  notes: 'https://github.com/dgtlmoon/changedetection.io/releases/tag/0.71.5'
+  images:
+    main: docker.io/dgtlmoon/changedetection.io:0.71.5@sha256:ec6510a6f983c9e472f88ab063c2b74b50d498b39ca57d0a1dd9c6051222b9be

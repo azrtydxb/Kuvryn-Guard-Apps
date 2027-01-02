@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '2026-07-14'
+  added: '2027-01-02'
+  notes: 'https://www.dokuwiki.org/changes'
+  images:
+    main: docker.io/dokuwiki/dokuwiki:2026-07-14@sha256:b48c6c7f98adc417fb5a8370e034f002ee53752575a1472bda30de83a75abf78

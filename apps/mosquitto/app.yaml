@@ -1,0 +1,41 @@
+title: Mosquitto
+category: Home
+about: MQTT broker for sensors and smart home devices. Zigbee2MQTT, Home Assistant and Tasmota use it.
+
+website: https://mosquitto.org/
+docs: https://mosquitto.org/documentation/
+code: https://github.com/eclipse-mosquitto/mosquitto
+notes: https://mosquitto.org/ChangeLog.txt
+license: EPL-2.0 or BSD-3-Clause
+origin: Published by Docker with the makers.
+logo: { file: logo.svg, from: 'https://github.com/eclipse-mosquitto/mosquitto/blob/master/logo/mosquitto-logo-only.svg', license: 'EPL-2.0 or BSD-3-Clause, trademark of the Eclipse Foundation' }
+after: >-
+  Clients connect to port 1883 with the user name and password you chose. It has no web page. MQTT
+  on this port is not encrypted, so keep it inside trusted networks.
+
+container:
+  ports: [tcp/1883]
+  settings:
+    - { name: USERNAME, title: User name, required: true, placeholder: mqtt }
+    - { name: PASSWORD, title: Password, secret: true, required: true }
+  parts:
+    - image: docker.io/library/eclipse-mosquitto
+      tags: '2\.\d+\.\d+-alpine'
+      volumes: [/mosquitto/data]
+      # Without a configuration of its own, the image lets everybody in.
+      arguments:
+        - sh
+        - -ec
+        - |
+          cd /mosquitto/data
+          touch passwords
+          chmod 600 passwords
+          mosquitto_passwd -b passwords "$MQTT_USERNAME" "$MQTT_PASSWORD"
+          chown mosquitto:mosquitto passwords
+          printf '%s\n' 'listener 1883' 'allow_anonymous false' 'password_file /mosquitto/data/passwords' \
+            'persistence true' 'persistence_location /mosquitto/data/' 'log_dest stdout' >/tmp/mosquitto.conf
+          exec mosquitto -c /tmp/mosquitto.conf
+      memoryMb: 128
+      environment:
+        MQTT_USERNAME: '{USERNAME}'
+        MQTT_PASSWORD: '{PASSWORD}'

@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '0.6.4'
+  added: '2027-01-02'
+  notes: 'https://github.com/lldap/lldap/releases/tag/v0.6.4'
+  images:
+    main: docker.io/lldap/lldap:v0.6.4@sha256:e788c81d3533c9af927d0ec077103f36c298b542223366da965d39ad3af89703

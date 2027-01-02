@@ -1,0 +1,7 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '26.8.4'
+  added: '2027-01-02'
+  notes: 'https://github.com/keycloak/keycloak/releases/tag/26.8.4'
+  images:
+    main: docker.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+    db: docker.io/library/postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
