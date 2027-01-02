@@ -7,6 +7,7 @@ docs: https://docs.fedoraproject.org/
 code: https://src.fedoraproject.org/
 license: Free software
 origin: Cloud image of the Fedora project.
+logo: { file: logo.svg, from: 'https://github.com/homarr-labs/dashboard-icons/blob/main/svg/fedora.svg', license: 'Trademark of Red Hat' }
 after: >-
   Sign in with SSH at its address, or on its screen at Virtual machines. Install updates in it as
   on any other computer.

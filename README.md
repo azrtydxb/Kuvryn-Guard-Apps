@@ -13,7 +13,7 @@ firewall runs them.
 | --- | --- |
 | `app.yaml` | Title, description, license and terms, links to the website, documentation and source, and how it runs. People write it |
 | `versions.yaml` | The versions to choose from, newest first, each with its exact images. `tools/update.py` writes it |
-| `logo.svg` or `logo.png` | Its logo, if we may use it |
+| `logo.svg` or `logo.png` | Its logo |
 | `setup.sh` | Only for some virtual machines: what to do at the first start |
 
 `container:` in `app.yaml` makes it a container, and `machine:` a virtual machine.
@@ -45,10 +45,13 @@ finds the newest one.
 
 ### Logos
 
-Use a logo only if its license and the rules of its makers for their trademark allow it here, and say in `logo:`
-where it comes from and its license. Never redraw or recolour it. Without one, the firewall shows a neutral
-icon. So far these have none, because their makers ask for permission first or do not say: UniFi, Omada, Home Assistant,
-Grafana, Ubuntu, Fedora, AlmaLinux and Rocky Linux. Debian has a free one that nobody has added yet.
+Every app shows the logo of its makers, so that people recognize it. Take it from the makers, and say in `logo:`
+where it comes from, its license and whose trademark it is. Never redraw or recolour it, only scale it. It must be visible on a dark and on a light page. Without one,
+the firewall shows a neutral icon. A file has at most 64 KB.
+
+Grafana, Ubuntu, UniFi and Omada do not give a general permission for their logos. They are here only to name the app
+itself, as decided by the owner of this project. If a maker asks, remove the file and its `logo:` line: the next
+catalogue goes out without it. The logos of UniFi and Omada come from the files of the apps.
 
 All names and logos belong to their owners, who are not connected to this project.
 

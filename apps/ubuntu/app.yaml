@@ -7,6 +7,7 @@ docs: https://documentation.ubuntu.com/server/
 code: https://launchpad.net/ubuntu
 license: Free software, see ubuntu.com/legal
 origin: Cloud image of Canonical.
+logo: { file: logo.svg, from: 'https://github.com/homarr-labs/dashboard-icons/blob/main/svg/ubuntu-linux.svg', license: 'Trademark of Canonical' }
 after: >-
   Sign in with SSH at its address, or on its screen at Virtual machines. Install updates in it as
   on any other computer.

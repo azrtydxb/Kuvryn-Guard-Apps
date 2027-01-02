@@ -7,6 +7,7 @@ docs: https://docs.rockylinux.org/
 code: https://git.rockylinux.org/
 license: Free software
 origin: Cloud image of the Rocky Linux project.
+logo: { file: logo.svg, from: 'https://github.com/homarr-labs/dashboard-icons/blob/main/svg/rocky-linux.svg', license: 'Trademark of the Rocky Enterprise Software Foundation' }
 after: >-
   Sign in with SSH at its address, or on its screen at Virtual machines. Install updates in it as
   on any other computer.
