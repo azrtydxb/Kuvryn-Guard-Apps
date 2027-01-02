@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../
 import catalog
 
 SSH, SHIFT = 2222, 20000  # Port 443 of the machine is 20443 here.
-MINUTES = {"start": 8, "web": 12}
+MINUTES = {"start": 8, "web": 12, "setup": 20, "quiet": 4}
 
 
 def run(*cmd, **more):
@@ -115,6 +115,30 @@ def ask(work):
                 pass
 
 
+def settled(inside, service, machine):
+    """Waits until the service of a setup.sh is done for good. One that goes on trying may download without end,
+    and nobody sees it, because the page of the app is there already."""
+    def state():
+        out = inside(f"systemctl show {service} -p Result,ActiveState,UnitFileState; echo Starts=$(sudo journalctl -u {service} -o cat | grep -c ^Starting)").stdout
+        return dict(l.split("=", 1) for l in out.splitlines())
+    done = lambda s: (s.get("ActiveState"), s.get("Result"), s.get("UnitFileState")) == ("inactive", "success", "disabled")
+    try:
+        took = until(f"finishing {service}", MINUTES["setup"], lambda: done(state()), machine)
+        before = state()
+        time.sleep(MINUTES["quiet"] * 60)
+        if state() != before:
+            raise RuntimeError(f"{service} started again: {before}, then {state()}")
+        # After a failure it runs again on a machine that has everything.
+        again = inside(f"date +%s; sudo systemctl start {service}")
+        if again.returncode or not done(state()):
+            raise RuntimeError(f"{service} fails when it runs again: {again.stderr} {state()}")
+        if "https://" in inside(f"sudo journalctl -u {service} -o cat --since @{again.stdout.strip()}").stdout:
+            raise RuntimeError(f"{service} downloads again what is there already")
+        return f"{service} ends {took:.0f} s later and stays so, it took {before['Starts']} tries"
+    finally:
+        print(inside(f"systemctl status {service} --no-pager -n 0; sudo journalctl --no-pager -o short-monotonic -u {service} | cut -c1-300 | tail -250").stdout, flush=True)
+
+
 def one(app, version):
     with tempfile.TemporaryDirectory(dir=os.environ.get("WORK")) as work:
         machine, web, ports = start(app, version, work)
@@ -131,6 +155,8 @@ def one(app, version):
                 said.append(f"{system} lets its user in after {took:.0f} s")
             if web:
                 said.append(f"its web page opens {until('opening ' + web, MINUTES['web'], lambda: opens(web, ports), machine):.0f} s later")
+            if "setup" in app["machine"]:
+                said.append(settled(inside, f"install-{app['name']}", machine))
             return ", ".join(said)
         except RuntimeError as e:
             if app["machine"]["login"] == "none" and machine.poll() is None:
