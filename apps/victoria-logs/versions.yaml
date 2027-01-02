@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '1.57.0'
+  added: '2027-01-02'
+  notes: 'https://github.com/VictoriaMetrics/VictoriaLogs/releases/tag/v1.57.0'
+  images:
+    main: docker.io/victoriametrics/victoria-logs:v1.57.0@sha256:371f181146fcf9c3797f9f0a5dbbde2acf202def80529c455b8e889875ab6e3a

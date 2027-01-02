@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '3.2.0'
+  added: '2027-01-02'
+  notes: 'https://github.com/gotify/server/releases/tag/v3.2.0'
+  images:
+    main: docker.io/gotify/server:3.2.0@sha256:0d136716127ca81f2ffd451b9aaf98c3e9e335e50c0c16d5a49180b5a40468eb

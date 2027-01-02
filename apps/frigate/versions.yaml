@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '0.18.4'
+  added: '2027-01-02'
+  notes: 'https://github.com/blakeblackshear/frigate/releases/tag/v0.18.4'
+  images:
+    main: ghcr.io/blakeblackshear/frigate:0.18.4@sha256:8fb6d291e58e6ace8bf597a88090b54a4227f01f52573f3c7aec421e3de9821b

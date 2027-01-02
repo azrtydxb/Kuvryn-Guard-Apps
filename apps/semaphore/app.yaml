@@ -1,0 +1,33 @@
+title: Semaphore UI
+category: Tools
+about: Runs Ansible, Terraform, OpenTofu and scripts from a web interface, with schedules and access control.
+
+website: https://semaphoreui.com/
+docs: https://docs.semaphoreui.com/
+code: https://github.com/semaphoreui/semaphore
+notes: https://github.com/semaphoreui/semaphore/releases/tag/{tag}
+license: MIT
+origin: Published by the makers.
+logo: { file: logo.svg, from: 'https://github.com/semaphoreui/semaphore/blob/develop/web/public/favicon.svg', license: 'MIT' }
+after: >-
+  Sign in as admin with the password you chose. Policies have to let it reach the devices it
+  configures.
+
+container:
+  web: http://{address}:3000
+  ports: [tcp/3000]
+  settings:
+    - { name: PASSWORD, title: Password for admin, secret: true, required: true }
+  parts:
+    - image: docker.io/semaphoreui/semaphore
+      tags: 'v2\.\d+\.\d+'
+      # The image expects its directories to belong to another user.
+      user: 0
+      volumes: [/etc/semaphore, /var/lib/semaphore]
+      memoryMb: 768
+      environment:
+        SEMAPHORE_DB_DIALECT: sqlite
+        SEMAPHORE_ADMIN: admin
+        SEMAPHORE_ADMIN_NAME: Administrator
+        SEMAPHORE_ADMIN_EMAIL: admin@localhost
+        SEMAPHORE_ADMIN_PASSWORD: '{PASSWORD}'

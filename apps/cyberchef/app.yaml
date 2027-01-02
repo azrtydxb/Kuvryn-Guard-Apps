@@ -1,0 +1,21 @@
+title: CyberChef
+category: Tools
+about: Decodes, decrypts, converts and analyses data such as certificates, hashes, timestamps and network captures in the browser.
+
+website: https://gchq.github.io/CyberChef/
+docs: https://github.com/gchq/CyberChef/wiki
+code: https://github.com/gchq/CyberChef
+notes: https://github.com/gchq/CyberChef/releases/tag/v{version}
+license: Apache-2.0
+origin: Published by the makers.
+logo: { file: logo.svg, from: 'https://github.com/gchq/CyberChef/blob/master/src/web/static/images/logo/cyberchef.svg', license: 'Apache-2.0, Crown Copyright' }
+after: >-
+  Everything you enter stays in your browser.
+
+container:
+  web: http://{address}:8080
+  ports: [tcp/8080]
+  parts:
+    - image: ghcr.io/gchq/cyberchef
+      tags: '11\.\d+\.\d+'
+      memoryMb: 128

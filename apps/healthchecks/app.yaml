@@ -1,0 +1,34 @@
+title: Healthchecks
+category: Monitoring
+about: Alerts when a cron job, backup or script does not report on time.
+
+website: https://healthchecks.io/
+docs: https://docs.linuxserver.io/images/docker-healthchecks/
+code: https://github.com/healthchecks/healthchecks
+notes: https://github.com/linuxserver/docker-healthchecks/releases/tag/{tag}
+license: BSD-3-Clause
+origin: Packaged by LinuxServer.io.
+logo: { file: logo.svg, from: 'https://github.com/healthchecks/healthchecks/blob/master/static/img/favicon.svg', license: 'BSD-3-Clause' }
+after: >-
+  Sign in with the mail address and password you chose. If you publish it, set SITE_ROOT in the
+  settings of the container to the published address, because the ping addresses and the sign-in
+  depend on it. Alerts by mail need the EMAIL_HOST settings of the image.
+
+container:
+  web: http://{address}:8000
+  ports: [tcp/8000]
+  settings:
+    - { name: EMAIL, title: Mail address of the administrator, required: true, placeholder: admin@example.com }
+    - { name: PASSWORD, title: Password of the administrator, secret: true, required: true }
+  parts:
+    - image: docker.io/linuxserver/healthchecks
+      tags: 'v\d+\.\d+(?:\.\d+)?-ls\d+'
+      volumes: [/config]
+      memoryMb: 512
+      environment:
+        SITE_ROOT: http://{address}:8000
+        SITE_NAME: Healthchecks
+        SUPERUSER_EMAIL: '{EMAIL}'
+        SUPERUSER_PASSWORD: '{PASSWORD}'
+        REGISTRATION_OPEN: 'False'
+        DEBUG: 'False'

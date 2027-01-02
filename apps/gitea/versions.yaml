@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '29.0.0'
+  added: '2027-01-02'
+  notes: 'https://github.com/go-gitea/gitea/releases/tag/v29.0.0'
+  images:
+    main: docker.io/gitea/gitea:29.0.0@sha256:33bc0c980fc8e4b4760f14b4c0beeed6c0539127f8c14d7b1a474091b54b2605

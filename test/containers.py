@@ -12,7 +12,7 @@ somebody updates it.
 Needs root, docker and python3-yaml. Starts a docker of its own. Set HTTPS_PROXY where only a
 proxy leads to the internet.
 """
-import argparse, json, os, re, secrets, shutil, socket, ssl, subprocess, sys, time, urllib.request
+import argparse, json, os, re, secrets, shutil, socket, ssl, subprocess, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../tools"))
@@ -22,6 +22,14 @@ WORK = "/var/lib/kuvryn-test-apps"
 SOCKET = f"unix://{WORK}/docker.sock"
 FIRST = 100000  # root of the containers
 SECONDS = 180
+NAMES = {}  # what a name server would know
+
+
+def look_up(host, *rest, ask=socket.getaddrinfo, **more):
+    return ask(NAMES.get(host, host), *rest, **more)
+
+
+socket.getaddrinfo = look_up
 
 
 def docker(*args, check=True):
@@ -37,6 +45,9 @@ def opens(url):
     try:
         with web.open(url, timeout=10) as r:
             return r.status == 200 and len(r.read()) > 100
+    except urllib.error.HTTPError as e:
+        # A page behind a password is there too.
+        return e.code == 401 and "WWW-Authenticate" in e.headers
     except OSError:
         return False
 
@@ -84,7 +95,8 @@ def begin(app, images, values):
             d = os.path.join(WORK, "volumes", name, v.strip("/").replace("/", "_"))
             if not os.path.isdir(d):
                 os.makedirs(d)
-                os.chown(d, FIRST, FIRST)
+                # The firewall gives it to the user that the container runs as.
+                os.chown(d, FIRST + p.get("user", 0), FIRST)
             cmd += ["-v", f"{d}:{v}"]
         for k, v in p.get("environment", {}).items():
             cmd += ["-e", f"{k}={fill(v)}"]
@@ -96,32 +108,45 @@ def begin(app, images, values):
     return names
 
 
+def sample(name, address, port):
+    """What somebody could enter for a setting that does not take any text."""
+    host = address.replace(".", "-") + ".test"  # some do not take an address
+    NAMES[host] = address
+    return {"DOMAIN": f"http://{host}" + ("" if port == "80" else ":" + port), "HOST": host, "EMAIL": "admin@example.com", "BASE_DN": "dc=example,dc=com"}.get(name)
+
+
 def run(app, number, before):
     values = {"secret": secrets.token_hex(16)}
     for i, p in enumerate(p for p in app["container"]["parts"] if not p.get("companion")):
         values["address" + ("/" + p["name"] if p.get("name") else "")] = f"10.213.{number}.{10 + i}"
+    first = app["container"]["ports"][0].removeprefix("tcp/")
     for s in app["container"].get("settings", []):
-        values[s["name"]] = "http://" + values["address"] if s["name"] == "DOMAIN" else "test-" + secrets.token_hex(8)
-    url = re.sub(r"\{(\w+)\}", lambda m: values[m[1]], app["container"]["web"])
+        values[s["name"]] = sample(s["name"], values["address"], first) or "test-" + secrets.token_hex(8)
+    if web := app["container"].get("web"):
+        url = re.sub(r"\{(\w+)\}", lambda m: values[m[1]], web)
+        works = lambda: opens(url)
+    else:
+        url = f"{values['address']}:{first}"
+        works = lambda: answers(url, "")
     new, names, told = app["versions"][0], [], ""
     for i in {*new["images"].values(), *(before or {}).get("images", {}).values()}:
         docker("pull", "-q", i)
     try:
         if before and before["images"] != new["images"]:
             names = begin(app, before["images"], values)
-            until(f"{before['version']} does not open at {url}", names, lambda: opens(url))
+            until(f"{before['version']} does not open at {url}", names, works)
             time.sleep(10)
             docker("stop", "-t", "30", *names)
             docker("rm", *names)
             told = f"with the data of {before['version']}, "
         names = begin(app, new["images"], values)
-        took = until(f"{url} does not open", names, lambda: opens(url))
+        took = until(f"{url} does not open", names, works)
         # It has to survive the first minute, and a restart with what it stored.
         time.sleep(20)
         stats = [json.loads(docker("stats", "--no-stream", "--format", "{{json .}}", n)) for n in names]
         again = [docker("inspect", "-f", "{{.RestartCount}} {{.State.OOMKilled}}", n) for n in names]
         docker("restart", "-t", "20", *names)
-        after = until(f"{url} does not open after a restart", names, lambda: opens(url))
+        after = until(f"{url} does not open after a restart", names, works)
         return f"{new['version']} {told}opens after {took:.0f} s, and {after:.0f} s after a restart. Memory: {', '.join(s['MemUsage'] for s in stats)}. Restarts, out of memory: {', '.join(again)}"
     finally:
         if names:

@@ -1,0 +1,27 @@
+title: motionEye
+category: Video surveillance
+about: NVR with motion detection for a few cameras, and a simple web interface. Reckon with half a CPU core and 250 MB of memory per camera, and with 1 to 10 GB of disk per camera and day when it records movement only.
+
+website: https://github.com/motioneye-project/motioneye
+docs: https://github.com/motioneye-project/motioneye/wiki
+code: https://github.com/motioneye-project/motioneye
+notes: https://github.com/motioneye-project/motioneye/releases/tag/{version}
+license: GPL-3.0-only
+origin: Published by the makers.
+logo: { file: logo.svg, from: 'https://github.com/motioneye-project/motioneye/blob/main/logo/logo-color.svg', license: GPL-3.0-only }
+after: >-
+  Sign in as admin with an empty password, and set one at once in the settings, for the administrator and for
+  the surveillance user. Add cameras by their RTSP address.
+
+# Folders for large data. The firewall offers a disk elsewhere for them.
+storage:
+  - { folder: /var/lib/motioneye, title: Recordings }
+
+container:
+  web: http://{address}:8765
+  ports: [tcp/8765]
+  parts:
+    - image: ghcr.io/motioneye-project/motioneye
+      tags: '0\.\d+\.\d+'
+      volumes: [/etc/motioneye, /var/lib/motioneye]
+      memoryMb: 1024

@@ -20,7 +20,8 @@ class Versions(unittest.TestCase):
         self.assertEqual(update.merged(self.old, [{"version": "1.1", "images": {"main": "b"}}], "2027-01-01"), self.old)
 
     def test_plain_versions(self):
-        self.assertEqual([update.plain(t) for t in ("v6.3.3-ls310", "2.5.14-slim", "6.4.0.57")], ["6.3.3", "2.5.14", "6.4.0.57"])
+        self.assertEqual([update.plain(t) for t in ("v6.3.3-ls310", "2.5.14-slim", "6.4.0.57", "alpine-8.0.1", "2026-07-14")],
+                         ["6.3.3", "2.5.14", "6.4.0.57", "8.0.1", "2026-07-14"])
 
     def test_files_stay_as_they_are(self):
         for n in catalog.names():

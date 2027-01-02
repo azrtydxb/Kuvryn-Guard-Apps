@@ -23,6 +23,9 @@ firewall runs them.
   pod, where both reach each other at 127.0.0.1. Another part is a container with an address of its own.
 - [`apps/debian`](apps/debian/app.yaml) is a system, and [`apps/unifi-os`](apps/unifi-os/app.yaml) a system that installs an app.
 
+An app without a web page has no `web`. `storage` lists the folders for large data, such as downloads, so that the
+firewall can offer a disk elsewhere for them. Leave out folders with a database, because many do not work on a network share.
+
 In `web`, `environment` and `waitFor`, `{address}` is the address of the app, `{address/db}` that of its part
 `db`, `{secret}` a password made for this installation, and `{NAME}` what the user entered for the setting `NAME`.
 In `notes`, `{version}` and `{tag}` are those of the image.
@@ -49,7 +52,7 @@ Every app shows the logo of its makers, so that people recognize it. Take it fro
 where it comes from, its license and whose trademark it is. Never redraw or recolour it, only scale it. It must be visible on a dark and on a light page. Without one,
 the firewall shows a neutral icon. A file has at most 64 KB.
 
-Grafana, Ubuntu, UniFi and Omada do not give a general permission for their logos. They are here only to name the app
+Grafana, Ubuntu, UniFi, Omada and Frigate do not give a general permission for their logos. They are here only to name the app
 itself, as decided by the owner of this project. If a maker asks, remove the file and its `logo:` line: the next
 catalogue goes out without it. The logos of UniFi and Omada come from the files of the apps.
 

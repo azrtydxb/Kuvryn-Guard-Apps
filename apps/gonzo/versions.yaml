@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '0.22.2'
+  added: '2027-01-02'
+  notes: 'https://github.com/piwi3910/gonzo/releases/tag/v0.22.2'
+  images:
+    main: ghcr.io/piwi3910/gonzo:v0.22.2@sha256:36e0e6c22eae9f511d52f12b46e1742252f27b1a38c598a1c00c834bc179b3e2

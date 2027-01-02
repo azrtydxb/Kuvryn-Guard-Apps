@@ -1,0 +1,31 @@
+title: VictoriaLogs
+category: Monitoring
+about: Log database with full text search. Receives syslog, such as the log of this firewall.
+
+website: https://victoriametrics.com/products/victorialogs/
+docs: https://docs.victoriametrics.com/victorialogs/
+code: https://github.com/VictoriaMetrics/VictoriaLogs
+notes: https://github.com/VictoriaMetrics/VictoriaLogs/releases/tag/{tag}
+license: Apache-2.0
+origin: Published by the makers.
+logo: { file: logo.svg, from: 'https://github.com/VictoriaMetrics/VictoriaLogs/blob/master/app/vmui/packages/vmui/assets/favicon.svg', license: 'Apache-2.0, trademark of VictoriaMetrics' }
+after: >-
+  Sign in as admin with the password you chose. Add its address as a log server under Telemetry,
+  with TCP or UDP and port 514. Syslog has no password, so let only the devices that send logs reach
+  port 514. It keeps logs for 30 days, and at most 20 GB.
+
+container:
+  web: http://{address}:9428/select/vmui/
+  ports: [tcp/9428, tcp/514, udp/514]
+  settings:
+    - { name: PASSWORD, title: Password for admin, secret: true, required: true }
+  parts:
+    - image: docker.io/victoriametrics/victoria-logs
+      tags: 'v1\.\d+\.\d+'
+      user: 0
+      volumes: [/storage]
+      arguments: [-storageDataPath=/storage, -retentionPeriod=30d, -retention.maxDiskSpaceUsageBytes=20GB, '-syslog.listenAddr.tcp=:514', '-syslog.listenAddr.udp=:514', -envflag.enable]
+      memoryMb: 512
+      environment:
+        httpAuth_username: admin
+        httpAuth_password: '{PASSWORD}'

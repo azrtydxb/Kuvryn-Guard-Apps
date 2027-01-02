@@ -1,0 +1,30 @@
+title: Z-Wave JS UI
+category: Home
+about: Z-Wave controller with web interface, MQTT gateway and a server for Home Assistant.
+
+website: https://zwave-js.github.io/zwave-js-ui/
+docs: https://zwave-js.github.io/zwave-js-ui/#/getting-started/quick-start
+code: https://github.com/zwave-js/zwave-js-ui
+notes: https://github.com/zwave-js/zwave-js-ui/releases/tag/v{version}
+license: MIT
+origin: Published by the makers.
+logo: { file: logo.svg, from: 'https://github.com/zwave-js/zwave-js-ui/blob/master/public/logo.svg', license: 'MIT' }
+after: >-
+  It needs a Z-Wave controller on the network, entered as tcp://<address>:<port>, because USB of the
+  firewall does not reach it. Turn on authentication under Settings, General, and then sign in as
+  admin with the password you chose. Home Assistant connects to port 3000 once you enable the server
+  there.
+
+container:
+  web: http://{address}:8091
+  ports: [tcp/8091, tcp/3000]
+  settings:
+    - { name: PASSWORD, title: Password for admin, secret: true, required: true }
+  parts:
+    - image: docker.io/zwavejs/zwave-js-ui
+      tags: '11\.\d+\.\d+'
+      volumes: [/usr/src/app/store]
+      memoryMb: 384
+      environment:
+        DEFAULT_USERNAME: admin
+        DEFAULT_PASSWORD: '{PASSWORD}'

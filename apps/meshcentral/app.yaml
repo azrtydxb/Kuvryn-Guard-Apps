@@ -1,0 +1,30 @@
+title: MeshCentral
+category: Network
+about: Remote desktop, terminal, files and Intel AMT of computers in the browser, through an agent.
+
+website: https://meshcentral.com/
+docs: https://docs.meshcentral.com/
+code: https://github.com/Ylianst/MeshCentral
+notes: https://github.com/Ylianst/MeshCentral/releases/tag/{version}
+license: Apache-2.0
+origin: Published by the makers.
+logo: { file: logo.png, from: 'https://github.com/Ylianst/MeshCentral/blob/master/public/favicon-303x303.png', license: 'Apache-2.0' }
+after: >-
+  Create your account at once, because the first one becomes the administrator. Then set
+  ALLOW_NEW_ACCOUNTS to false in the settings of the container. Agents keep the host name you
+  entered, so it has to lead to this app for them.
+
+container:
+  web: https://{address}
+  ports: [tcp/443, tcp/4433]
+  settings:
+    - { name: HOST, title: Host name, required: true, placeholder: mesh.example.com, help: Name or address that agents connect to }
+  parts:
+    - image: ghcr.io/ylianst/meshcentral
+      tags: '1\.\d+\.\d+-slim'
+      volumes: [/opt/meshcentral/meshcentral-data, /opt/meshcentral/meshcentral-files, /opt/meshcentral/meshcentral-backups]
+      memoryMb: 768
+      environment:
+        DYNAMIC_CONFIG: 'true'
+        HOSTNAME: '{HOST}'
+        ALLOW_NEW_ACCOUNTS: 'true'

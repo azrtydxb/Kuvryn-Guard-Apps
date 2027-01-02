@@ -1,0 +1,22 @@
+title: SearXNG
+category: Tools
+about: Metasearch engine that asks many search engines without passing on who is searching.
+
+website: https://docs.searxng.org/
+docs: https://docs.searxng.org/admin/index.html
+code: https://github.com/searxng/searxng
+license: AGPL-3.0-or-later
+origin: Published by the makers.
+logo: { file: logo.svg, from: 'https://github.com/searxng/searxng/blob/master/searx/static/themes/simple/img/favicon.svg', license: 'AGPL-3.0-or-later' }
+after: >-
+  Anybody who can open it can search with it, so do not publish it to the internet. Engines are
+  chosen in settings.yml in its directory /etc/searxng.
+
+container:
+  web: http://{address}:8080
+  ports: [tcp/8080]
+  parts:
+    - image: docker.io/searxng/searxng
+      tags: '20\d\d\.\d+\.\d+-[0-9a-f]+'
+      volumes: [/etc/searxng, /var/cache/searxng]
+      memoryMb: 512

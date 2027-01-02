@@ -1,0 +1,41 @@
+title: Kerberos Agent
+category: Video surveillance
+about: Small recorder for one camera, with motion detection, live view, MQTT and ONVIF. Install it once per camera. Reckon with half a CPU core and 250 MB of memory each. It keeps 10 GB of recordings.
+
+website: https://github.com/kerberos-io/agent
+docs: https://github.com/kerberos-io/agent#readme
+code: https://github.com/kerberos-io/agent
+notes: https://github.com/kerberos-io/agent/releases/tag/{tag}
+license: MIT
+origin: Published by the makers.
+logo: { file: logo.svg, from: 'https://github.com/kerberos-io/agent/blob/master/ui/src/assets/images/icons/logo-w-border.svg', license: MIT }
+after: >-
+  Sign in as root with the password you chose, and enter the RTSP address of the camera in the settings. Older
+  recordings go when all of them take more than AGENT_AUTO_CLEAN_MAX_SIZE, in MB.
+
+# Folders for large data. The firewall offers a disk elsewhere for them.
+storage:
+  - { folder: /home/agent/data/recordings, title: Recordings }
+
+container:
+  web: http://{address}
+  ports: [tcp/80]
+  settings:
+    - { name: PASSWORD, title: Password for root, secret: true, required: true }
+  parts:
+    - image: docker.io/kerberos/agent
+      tags: 'v3\.\d+\.\d+'
+      # The image expects its directories to belong to another user.
+      user: 0
+      # It does not start with an empty directory for its settings, so they begin as a copy of its own.
+      arguments:
+        - sh
+        - -c
+        - '[ -e /config/config.json ] || cp data/config/* /config/; rm -rf data/config && ln -s /config data/config && exec ./main -action run'
+      volumes: [/config, /home/agent/data/recordings]
+      memoryMb: 512
+      environment:
+        AGENT_USERNAME: root
+        AGENT_PASSWORD: '{PASSWORD}'
+        AGENT_AUTO_CLEAN: 'true'
+        AGENT_AUTO_CLEAN_MAX_SIZE: '10000'

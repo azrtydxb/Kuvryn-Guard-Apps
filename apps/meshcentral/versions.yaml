@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '1.3.3'
+  added: '2027-01-02'
+  notes: 'https://github.com/Ylianst/MeshCentral/releases/tag/1.3.3'
+  images:
+    main: ghcr.io/ylianst/meshcentral:1.3.3-slim@sha256:a986e724f020597c60b4992c423bd344834b27548513f5892ff3ff7ebec9206c

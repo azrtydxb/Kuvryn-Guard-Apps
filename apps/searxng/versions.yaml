@@ -1,0 +1,5 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '2027.1.2'
+  added: '2027-01-02'
+  images:
+    main: docker.io/searxng/searxng:2027.1.2-010a6fd67@sha256:aea004fd5a798763c4549a0f454413a2b0e651e742365d4183d9dea1dcc3266e

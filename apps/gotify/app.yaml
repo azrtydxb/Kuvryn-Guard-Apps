@@ -1,0 +1,27 @@
+title: Gotify
+category: Monitoring
+about: Push notification server with user accounts. Scripts, apps and this firewall send messages to it.
+
+website: https://gotify.net/
+docs: https://gotify.net/docs/
+code: https://github.com/gotify/server
+notes: https://github.com/gotify/server/releases/tag/v{version}
+license: MIT
+origin: Published by the makers.
+logo: { file: logo.png, from: 'https://github.com/gotify/logo/blob/master/gotify-logo-small.png', license: 'CC-BY-4.0' }
+after: >-
+  Sign in as admin with the password you chose. Create an application there and use its token, for
+  example for an alert of the type gotify on this firewall.
+
+container:
+  web: http://{address}
+  ports: [tcp/80]
+  settings:
+    - { name: PASSWORD, title: Password for admin, secret: true, required: true }
+  parts:
+    - image: docker.io/gotify/server
+      tags: '3\.\d+\.\d+'
+      volumes: [/app/data]
+      memoryMb: 128
+      environment:
+        GOTIFY_DEFAULTUSER_PASS: '{PASSWORD}'

@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '2.1.4'
+  added: '2027-01-02'
+  notes: 'https://mosquitto.org/ChangeLog.txt'
+  images:
+    main: docker.io/library/eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4

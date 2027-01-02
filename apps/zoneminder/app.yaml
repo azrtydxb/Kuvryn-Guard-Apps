@@ -1,0 +1,46 @@
+title: ZoneMinder
+category: Video surveillance
+about: NVR for many cameras, with zones, motion detection and user accounts. Reckon with 1 CPU core and 500 MB of memory per camera, 3 GB at least, and with 20 to 60 GB of disk per camera and day if it records all the time.
+
+website: https://zoneminder.com/
+docs: https://zoneminder.readthedocs.io/
+code: https://github.com/ZoneMinder/zoneminder
+notes: https://github.com/ZoneMinder/zoneminder/releases/tag/{version}
+license: GPL-2.0-or-later, with MariaDB under GPL-2.0
+origin: Published by the makers. MariaDB comes from Docker’s official image.
+after: >-
+  It has no password at first. Turn on OPT_USE_AUTH under Options, System at once, and then change the
+  password of the account admin, which is admin. Each camera needs shared memory for its
+  picture buffer, so use a low resolution stream for motion detection.
+
+# Folders for large data. The firewall offers a disk elsewhere for them.
+storage:
+  - { folder: /var/cache/zoneminder, title: Recordings }
+
+container:
+  web: http://{address}/zm/
+  ports: [tcp/80]
+  parts:
+    - image: docker.io/zoneminder/zoneminder
+      tags: '1\.38\.\d+'
+      volumes: [/config, /var/cache/zoneminder, /var/log/zm]
+      memoryMb: 2048
+      waitFor: 127.0.0.1:3306
+      environment:
+        ZM_DB_HOST: 127.0.0.1
+        ZM_DB_NAME: zm
+        ZM_DB_USER: zmuser
+        ZM_DB_PASS: '{secret}'
+    - name: db
+      companion: true
+      image: docker.io/library/mariadb
+      tags: '11\.8\.\d+'
+      volumes: [/var/lib/mysql]
+      # Only for the app in the same pod.
+      arguments: [--bind-address=127.0.0.1, --transaction-isolation=READ-COMMITTED, --skip-log-bin, --innodb-buffer-pool-size=256M]
+      memoryMb: 768
+      environment:
+        MARIADB_DATABASE: zm
+        MARIADB_USER: zmuser
+        MARIADB_PASSWORD: '{secret}'
+        MARIADB_RANDOM_ROOT_PASSWORD: 'yes'

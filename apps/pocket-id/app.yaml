@@ -1,0 +1,33 @@
+title: Pocket ID
+category: Identity
+about: OpenID Connect provider where users sign in with passkeys instead of passwords.
+
+website: https://pocket-id.org/
+docs: https://pocket-id.org/docs
+code: https://github.com/pocket-id/pocket-id
+notes: https://github.com/pocket-id/pocket-id/releases/tag/{tag}
+license: BSD-2-Clause
+origin: Published by the makers.
+logo: { file: logo.png, from: 'https://github.com/pocket-id/pocket-id/blob/main/backend/resources/images/squareLogo.png', license: 'BSD-2-Clause' }
+after: >-
+  Passkeys only work over https. Publish it with the reverse proxy under the web address you
+  entered, and open /setup there at once, because the first visitor becomes the administrator. To
+  sign in to this firewall with it, add an OpenID Connect client in Pocket ID and its details under
+  Authentication.
+
+container:
+  web: '{DOMAIN}'
+  ports: [tcp/1411]
+  settings:
+    - { name: DOMAIN, title: Web address, required: true, placeholder: 'https://id.example.com', help: The address you will publish it under. Passkeys are bound to it }
+  parts:
+    - image: docker.io/pocketid/pocket-id
+      tags: 'v3\.\d+\.\d+'
+      user: 0
+      volumes: [/app/data]
+      memoryMb: 256
+      environment:
+        APP_URL: '{DOMAIN}'
+        ENCRYPTION_KEY: '{secret}'
+        TRUST_PROXY: 'true'
+        ANALYTICS_DISABLED: 'true'

@@ -1,0 +1,6 @@
+# tools/update.py writes this file. The first version is what people get, unless they choose another.
+- version: '2.1.1'
+  added: '2027-01-02'
+  notes: 'https://github.com/PrivateBin/PrivateBin/releases/tag/2.1.1'
+  images:
+    main: docker.io/privatebin/nginx-fpm-alpine:2.1.1@sha256:a5be065b001c7c1c17d3fbc1dda69f4eb2563068f6ac58196f1d1115d442e0e2

@@ -1,0 +1,25 @@
+title: changedetection.io
+category: Monitoring
+about: Watches web pages for changes, such as firmware releases, security advisories and prices, and sends a notification.
+
+website: https://changedetection.io/
+docs: https://github.com/dgtlmoon/changedetection.io/wiki
+code: https://github.com/dgtlmoon/changedetection.io
+notes: https://github.com/dgtlmoon/changedetection.io/releases/tag/{tag}
+license: Apache-2.0
+origin: Published by the makers.
+logo: { file: logo.png, from: 'https://github.com/dgtlmoon/changedetection.io/blob/master/changedetectionio/static/favicons/apple-touch-icon.png', license: 'Apache-2.0' }
+after: >-
+  It has no password at first. Set one under Settings, General. Pages that need JavaScript do not
+  work, because this app comes without a browser.
+
+container:
+  web: http://{address}:5000
+  ports: [tcp/5000]
+  parts:
+    - image: docker.io/dgtlmoon/changedetection.io
+      tags: '0\.\d+\.\d+'
+      volumes: [/datastore]
+      memoryMb: 768
+      environment:
+        BASE_URL: http://{address}:5000

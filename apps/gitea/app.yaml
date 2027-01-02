@@ -1,0 +1,31 @@
+title: Gitea
+category: Tools
+about: Git server with web interface, issues and pull requests, for scripts, configurations and infrastructure as code.
+
+website: https://about.gitea.com/
+docs: https://docs.gitea.com/
+code: https://github.com/go-gitea/gitea
+notes: https://github.com/go-gitea/gitea/releases/tag/v{version}
+license: MIT
+origin: Published by the makers.
+logo: { file: logo.svg, from: 'https://github.com/go-gitea/gitea/blob/main/assets/logo.svg', license: 'MIT, trademark of CommitGo' }
+after: >-
+  Finish the setup on the first page and create the administrator there. Other people cannot
+  register. Git over SSH uses port 2222. If you publish it, change GITEA__server__ROOT_URL in the
+  settings of the container.
+
+container:
+  web: http://{address}:3000
+  ports: [tcp/3000, tcp/2222]
+  parts:
+    - image: docker.io/gitea/gitea
+      tags: '\d\d\.\d+\.\d+'
+      volumes: [/data]
+      memoryMb: 512
+      environment:
+        GITEA__server__ROOT_URL: http://{address}:3000/
+        GITEA__server__SSH_DOMAIN: '{address}'
+        GITEA__server__SSH_PORT: '2222'
+        GITEA__server__SSH_LISTEN_PORT: '2222'
+        GITEA__database__DB_TYPE: sqlite3
+        GITEA__service__DISABLE_REGISTRATION: 'true'
